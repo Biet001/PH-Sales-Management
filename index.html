@@ -1,0 +1,1970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>PH Sales Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0b0d12;--s1:#111318;--s2:#171921;--s3:#1d2029;
+  --bdr:#232631;--bdr2:#2b2f3d;
+  --t1:#e4e6ef;--t2:#828ca4;--t3:#4e5670;
+  --acc:#4d8ef0;--acc-d:rgba(77,142,240,.12);
+  --green:#3ecf8e;--green-d:rgba(62,207,142,.12);
+  --amber:#f5a623;--amber-d:rgba(245,166,35,.12);
+  --red:#f87171;--red-d:rgba(248,113,113,.12);
+  --purple:#a78bfa;--purple-d:rgba(167,139,250,.12);
+  --r:9px;--font:'DM Sans',sans-serif;--mono:'DM Mono',monospace;
+}
+html,body{height:100%;overflow:hidden;}
+body{font-family:var(--font);background:var(--bg);color:var(--t1);font-size:14px;line-height:1.5;}
+.app{display:flex;height:100vh;width:100vw;}
+.sb{width:260px;min-width:260px;flex-shrink:0;background:var(--s1);border-right:1px solid var(--bdr);display:flex;flex-direction:column;}
+.sb-logo{padding:22px 20px 16px;border-bottom:1px solid var(--bdr);}
+.logo-m{font-size:18px;font-weight:700;letter-spacing:-.4px;color:var(--t1);}
+.logo-s{font-size:11px;color:var(--t3);margin-top:3px;}
+.nav{padding:12px 10px;flex:1;overflow-y:auto;}
+.ni{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:9px;cursor:pointer;color:var(--t2);font-size:14px;font-weight:500;transition:all .12s;border:none;background:none;width:100%;text-align:left;margin-bottom:3px;}
+.ni:hover{background:var(--s2);color:var(--t1);}
+.ni.on{background:var(--acc-d);color:var(--acc);}
+.ni-ic{font-size:16px;width:22px;text-align:center;}
+.sb-status{margin:10px;padding:10px 13px;border-radius:8px;font-size:12px;line-height:1.7;}
+.main{flex:1;min-width:0;overflow-y:auto;overflow-x:hidden;background:var(--bg);}
+.pg{padding:24px 28px;width:100%;}
+.pghd{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px;width:100%;}
+.pgtitle{font-size:20px;font-weight:700;letter-spacing:-.4px;color:var(--t1);display:flex;align-items:center;gap:10px;}
+.pgsub{font-size:12px;color:var(--t3);font-weight:400;}
+/* TABS */
+.page-tabs{display:flex;gap:3px;margin-bottom:18px;background:var(--s1);padding:4px;border-radius:9px;width:fit-content;border:1px solid var(--bdr);}
+.ptab{padding:7px 16px;border-radius:6px;border:none;background:none;color:var(--t3);font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font);transition:all .12s;}
+.ptab:hover{color:var(--t1);}
+.ptab.on{background:var(--s3);color:var(--t1);}
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:18px;width:100%;}
+.kpi{background:var(--s1);border:1px solid var(--bdr);border-radius:var(--r);padding:14px 16px;min-width:0;}
+.kpi-lbl{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+.kpi-val{font-size:20px;font-weight:700;letter-spacing:-.5px;color:var(--t1);}
+.kpi-val.green{color:var(--green);}
+.kpi-val.blue{color:var(--acc);}
+.kpi-val.amber{color:var(--amber);}
+.kpi-val.purple{color:var(--purple);}
+/* CHARTS */
+.chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:18px;width:100%;}
+.chart-card{background:var(--s1);border:1px solid var(--bdr);border-radius:var(--r);padding:14px 16px;min-width:0;}
+.chart-card.full{grid-column:1/-1;}
+.chart-title{font-size:11px;font-weight:600;color:var(--t2);margin-bottom:10px;text-transform:uppercase;letter-spacing:.3px;}
+.chart-wrap{position:relative;height:190px;width:100%;}
+/* FILTERS */
+.fbar{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px;align-items:center;}
+.fbar select,.fbar input,.ctrl-sel{background:var(--s1);border:1px solid var(--bdr);color:var(--t1);border-radius:7px;padding:6px 9px;font-size:12.5px;font-family:var(--font);}
+.fbar select:focus,.fbar input:focus,.ctrl-sel:focus{outline:none;border-color:var(--acc);}
+.sinp{background:var(--s1);border:1px solid var(--bdr);color:var(--t1);border-radius:7px;padding:6px 10px;font-size:12.5px;font-family:var(--font);width:200px;}
+.sinp:focus{outline:none;border-color:var(--acc);}
+.cnt{font-size:11px;color:var(--t3);background:var(--s2);padding:3px 8px;border-radius:20px;border:1px solid var(--bdr);}
+/* TARGET BOX */
+.target-box{display:flex;align-items:center;gap:6px;background:var(--s2);border:1px solid var(--bdr2);border-radius:8px;padding:5px 10px;}
+.target-lbl{font-size:12px;color:var(--t3);font-weight:600;}
+.target-inp{width:54px;background:var(--s3);border:1px solid var(--bdr);color:var(--t1);border-radius:5px;padding:3px 7px;font-size:13px;font-weight:700;text-align:center;font-family:var(--font);}
+.target-inp:focus{outline:none;border-color:var(--acc);}
+/* TABLE */
+.tbl-wrap{background:var(--s1);border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden;overflow-x:auto;width:100%;}
+.tbl{width:100%;border-collapse:collapse;min-width:600px;}
+.tbl th{padding:9px 12px;text-align:left;font-size:10.5px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.4px;background:var(--s2);border-bottom:1px solid var(--bdr);white-space:nowrap;}
+.tbl td{padding:9px 12px;border-bottom:1px solid var(--bdr);font-size:12.5px;color:var(--t2);white-space:nowrap;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tbody tr:hover td{background:var(--s2);cursor:pointer;}
+.tbl .r{text-align:right;}
+.bold{color:var(--t1)!important;font-weight:500;}
+.dim{color:var(--t3)!important;}
+.green-t{color:var(--green)!important;}
+.amber-t{color:var(--amber)!important;}
+.empty-row td{text-align:center!important;padding:28px!important;color:var(--t3)!important;}
+/* BADGES */
+.bdg{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10.5px;font-weight:600;}
+.bdg-blue{background:var(--acc-d);color:var(--acc);}
+.bdg-gray{background:var(--s3);color:var(--t3);}
+.bdg-amber{background:var(--amber-d);color:var(--amber);}
+.bdg-green{background:var(--green-d);color:var(--green);}
+/* DELTA */
+.delta-up{font-size:11px;font-weight:700;color:var(--green);}
+.delta-dn{font-size:11px;font-weight:700;color:var(--red);}
+.delta-null{font-size:11px;color:var(--t3);}
+/* PROGRESS */
+.prog-wrap{display:flex;align-items:center;gap:6px;}
+.prog-bar{flex:1;height:6px;background:var(--s3);border-radius:3px;overflow:hidden;min-width:50px;}
+.prog-fill{height:100%;border-radius:3px;transition:width .4s;}
+.prog-pct{font-size:11px;font-weight:700;min-width:32px;text-align:right;}
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:7px;border:none;cursor:pointer;font-size:13px;font-weight:600;font-family:var(--font);transition:all .12s;}
+.btn-primary{background:var(--acc);color:#fff;}
+.btn-primary:hover{filter:brightness(1.1);}
+.btn-ghost{background:var(--s2);color:var(--t2);border:1px solid var(--bdr);}
+.btn-ghost:hover{color:var(--t1);background:var(--s3);}
+.btn-danger{background:var(--red);color:#fff;}
+.btn-sm{padding:4px 10px;font-size:12px;}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+.ic{width:27px;height:27px;border:none;background:none;cursor:pointer;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;transition:background .1s;}
+.ic:hover{background:var(--s3);}
+.ic-del:hover{background:var(--red-d);}
+.acts{display:flex;gap:3px;}
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;z-index:200;backdrop-filter:blur(5px);}
+.overlay.hidden{display:none;}
+.modal{background:var(--s1);border:1px solid var(--bdr2);border-radius:13px;width:min(520px,95vw);max-height:93vh;overflow-y:auto;display:flex;flex-direction:column;}
+.modal.wide{width:min(720px,95vw);}
+.modal.xwide{width:min(1040px,96vw);}
+.modal-hd{display:flex;align-items:center;justify-content:space-between;padding:15px 20px;border-bottom:1px solid var(--bdr);flex-shrink:0;}
+.modal-ttl{font-size:14px;font-weight:700;color:var(--t1);}
+.modal-x{background:none;border:none;color:var(--t3);cursor:pointer;font-size:16px;padding:3px 6px;border-radius:4px;}
+.modal-x:hover{color:var(--t1);background:var(--s2);}
+.modal-bd{padding:20px;overflow-y:auto;}
+.modal-ft{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--bdr);}
+/* FORM */
+.fld{margin-bottom:13px;}
+.flbl{display:block;font-size:10.5px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px;}
+.inp{width:100%;background:var(--s2);border:1px solid var(--bdr);color:var(--t1);border-radius:7px;padding:8px 11px;font-size:13px;font-family:var(--font);transition:border-color .12s;}
+.inp:focus{outline:none;border-color:var(--acc);}
+textarea.inp{resize:vertical;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+/* AVATAR */
+.emp-avatar{width:42px;height:42px;border-radius:50%;background:var(--acc-d);border:2px solid var(--acc);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:var(--acc);flex-shrink:0;}
+/* NOTIFY BAR */
+.notify{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:999;padding:12px 24px;border-radius:10px;font-size:14px;font-weight:600;box-shadow:0 4px 24px rgba(0,0,0,.5);animation:nIn .2s ease;display:flex;align-items:center;gap:10px;min-width:320px;justify-content:center;}
+.notify.ok{background:var(--green-d);border:1.5px solid var(--green);color:var(--green);}
+.notify.err{background:var(--red-d);border:1.5px solid var(--red);color:var(--red);}
+.notify.info{background:var(--acc-d);border:1.5px solid var(--acc);color:var(--acc);}
+@keyframes nIn{from{transform:translateX(-50%) translateY(-10px);opacity:0}to{transform:translateX(-50%) translateY(0);opacity:1}}
+/* TOASTS (small bottom right) */
+.tstack{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:7px;z-index:999;pointer-events:none;}
+.toast{padding:9px 14px;border-radius:7px;font-size:12.5px;font-weight:500;background:var(--s3);border:1px solid var(--bdr2);color:var(--t1);box-shadow:0 4px 18px rgba(0,0,0,.4);animation:tIn .18s ease;}
+.toast.err{background:var(--red-d);border-color:rgba(248,113,113,.3);color:var(--red);}
+@keyframes tIn{from{transform:translateX(14px);opacity:0}to{transform:translateX(0);opacity:1}}
+::-webkit-scrollbar{width:5px;height:5px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--bdr);border-radius:3px;}
+code{font-family:var(--mono);font-size:11.5px;background:var(--s3);padding:1px 5px;border-radius:4px;}
+.hidden{display:none!important;}
+select option{background:var(--s2);color:var(--t1);}
+/* ═══ LOGIN ════════════════════════════════════════════════════ */
+@keyframes loginFadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+@keyframes loginShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@keyframes gSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes gSpinR{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}}
+@keyframes gDrift{0%,100%{transform:translate(0,0) rotate(0deg)}25%{transform:translate(18px,-22px) rotate(15deg)}50%{transform:translate(-12px,16px) rotate(-8deg)}75%{transform:translate(20px,10px) rotate(12deg)}}
+@keyframes gDrift2{0%,100%{transform:translate(0,0) rotate(0deg)}33%{transform:translate(-24px,14px) rotate(-18deg)}66%{transform:translate(16px,-18px) rotate(10deg)}}
+@keyframes gDrift3{0%,100%{transform:translate(0,0) rotate(0deg)}40%{transform:translate(28px,20px) rotate(22deg)}80%{transform:translate(-18px,-12px) rotate(-14deg)}}
+@keyframes gPulse{0%,100%{opacity:.12}50%{opacity:.32}}
+@keyframes scanMove{0%{transform:translateY(-60px)}100%{transform:translateY(100vh)}}
+@keyframes cardGlow{0%,100%{box-shadow:0 0 0 1px rgba(62,207,142,.14),0 32px 80px rgba(0,0,0,.75),0 0 50px rgba(62,207,142,.05)}50%{box-shadow:0 0 0 1px rgba(62,207,142,.32),0 32px 80px rgba(0,0,0,.75),0 0 80px rgba(62,207,142,.13)}}
+@keyframes btnGlow{0%,100%{box-shadow:0 4px 24px rgba(62,207,142,.3)}50%{box-shadow:0 4px 40px rgba(62,207,142,.65)}}
+@keyframes dotPop{0%,100%{opacity:.1;transform:scale(1)}50%{opacity:.5;transform:scale(1.5)}}
+@keyframes ringExpand{0%{r:8;opacity:.7}100%{r:48;opacity:0}}
+@keyframes hexFloat{0%,100%{transform:translateY(0px) rotate(0deg)}50%{transform:translateY(-18px) rotate(10deg)}}
+</style>
+</head>
+<body>
+
+<!-- ═══ LOGIN SCREEN ═══════════════════════════════════════════ -->
+<div id="login-root" style="display:none;position:fixed;inset:0;z-index:9999;background:#040a06;align-items:center;justify-content:center;overflow:hidden;font-family:'DM Sans',sans-serif;">
+
+  <!-- ── CANVAS for particle network ── -->
+  <canvas id="geo-canvas" style="position:absolute;inset:0;width:100%;height:100%;opacity:.7;pointer-events:none;"></canvas>
+
+  <!-- ── DEEP GLOW BACKGROUND ── -->
+  <div style="position:absolute;inset:0;pointer-events:none;">
+    <div style="position:absolute;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(62,207,142,.13) 0%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);animation:gPulse 5s ease-in-out infinite;"></div>
+    <div style="position:absolute;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(62,207,142,.09) 0%,transparent 70%);top:10%;left:5%;animation:gPulse 7s ease-in-out infinite .5s;"></div>
+    <div style="position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(62,207,142,.07) 0%,transparent 70%);bottom:10%;right:5%;animation:gPulse 9s ease-in-out infinite 1s;"></div>
+  </div>
+
+  <!-- ── FLOATING GEOMETRIC SHAPES ── -->
+  <div style="position:absolute;inset:0;pointer-events:none;overflow:hidden;">
+
+    <!-- Large hexagon top-left -->
+    <svg style="position:absolute;top:-40px;left:-30px;animation:gDrift 18s ease-in-out infinite,gPulse 4s ease-in-out infinite;" width="260" height="260" viewBox="0 0 260 260">
+      <polygon points="130,8 238,65 238,195 130,252 22,195 22,65" fill="none" stroke="#3ecf8e" stroke-width="1" opacity=".22"/>
+      <polygon points="130,34 214,80 214,180 130,226 46,180 46,80" fill="none" stroke="#3ecf8e" stroke-width=".6" opacity=".12"/>
+    </svg>
+
+    <!-- Spinning triangle top-right -->
+    <svg style="position:absolute;top:60px;right:80px;animation:gSpinR 28s linear infinite,gPulse 6s ease-in-out infinite;" width="180" height="180" viewBox="0 0 180 180">
+      <polygon points="90,10 170,160 10,160" fill="none" stroke="#3ecf8e" stroke-width="1.2" opacity=".2"/>
+      <polygon points="90,36 148,140 32,140" fill="none" stroke="#3ecf8e" stroke-width=".7" opacity=".12"/>
+    </svg>
+
+    <!-- Rotating square mid-left -->
+    <svg style="position:absolute;top:38%;left:3%;animation:gSpin 22s linear infinite;" width="130" height="130" viewBox="0 0 130 130">
+      <rect x="14" y="14" width="102" height="102" fill="none" stroke="#3ecf8e" stroke-width="1" opacity=".18" transform="rotate(0 65 65)"/>
+      <rect x="30" y="30" width="70" height="70" fill="none" stroke="#3ecf8e" stroke-width=".6" opacity=".1" transform="rotate(45 65 65)"/>
+    </svg>
+
+    <!-- Drifting diamond bottom-left -->
+    <svg style="position:absolute;bottom:60px;left:60px;animation:gDrift2 14s ease-in-out infinite,gPulse 5s ease-in-out infinite 1s;" width="120" height="120" viewBox="0 0 120 120">
+      <polygon points="60,5 115,60 60,115 5,60" fill="none" stroke="#3ecf8e" stroke-width="1.1" opacity=".22"/>
+      <polygon points="60,22 98,60 60,98 22,60" fill="none" stroke="#3ecf8e" stroke-width=".6" opacity=".1"/>
+    </svg>
+
+    <!-- Large spinning outer ring bottom-right -->
+    <svg style="position:absolute;bottom:-80px;right:-60px;animation:gSpin 40s linear infinite;" width="380" height="380" viewBox="0 0 380 380">
+      <circle cx="190" cy="190" r="178" fill="none" stroke="#3ecf8e" stroke-width=".8" stroke-dasharray="12 8" opacity=".14"/>
+      <circle cx="190" cy="190" r="148" fill="none" stroke="#3ecf8e" stroke-width=".5" stroke-dasharray="4 16" opacity=".09"/>
+      <polygon points="190,22 340,110 340,270 190,358 40,270 40,110" fill="none" stroke="#3ecf8e" stroke-width=".7" opacity=".1"/>
+    </svg>
+
+    <!-- Small triangle mid-right -->
+    <svg style="position:absolute;top:55%;right:6%;animation:gDrift3 16s ease-in-out infinite,gPulse 7s ease-in-out infinite;" width="90" height="90" viewBox="0 0 90 90">
+      <polygon points="45,5 85,78 5,78" fill="none" stroke="#3ecf8e" stroke-width="1.2" opacity=".25"/>
+    </svg>
+
+    <!-- Floating cross/plus top-center -->
+    <svg style="position:absolute;top:12%;left:42%;animation:gSpinR 35s linear infinite,gPulse 8s ease-in-out infinite 2s;" width="80" height="80" viewBox="0 0 80 80">
+      <line x1="40" y1="5" x2="40" y2="75" stroke="#3ecf8e" stroke-width="1" opacity=".2"/>
+      <line x1="5" y1="40" x2="75" y2="40" stroke="#3ecf8e" stroke-width="1" opacity=".2"/>
+      <rect x="20" y="20" width="40" height="40" fill="none" stroke="#3ecf8e" stroke-width=".7" opacity=".12" transform="rotate(45 40 40)"/>
+    </svg>
+
+    <!-- Drifting octagon far right mid -->
+    <svg style="position:absolute;top:30%;right:-20px;animation:gDrift 20s ease-in-out infinite 3s,gPulse 6s ease-in-out infinite 2s;" width="150" height="150" viewBox="0 0 150 150">
+      <polygon points="75,5 128,22 148,75 128,128 75,148 22,128 2,75 22,22" fill="none" stroke="#3ecf8e" stroke-width="1" opacity=".17"/>
+      <polygon points="75,22 112,35 128,75 112,115 75,128 38,115 22,75 38,35" fill="none" stroke="#3ecf8e" stroke-width=".5" opacity=".09"/>
+    </svg>
+
+    <!-- Small hexagon bottom-center -->
+    <svg style="position:absolute;bottom:8%;left:35%;animation:gDrift2 12s ease-in-out infinite 1s,gPulse 5s ease-in-out infinite 3s;" width="70" height="70" viewBox="0 0 70 70">
+      <polygon points="35,4 64,19 64,51 35,66 6,51 6,19" fill="none" stroke="#3ecf8e" stroke-width="1.2" opacity=".28"/>
+    </svg>
+
+    <!-- Scanline sweep -->
+    <div style="position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(62,207,142,.18),rgba(62,207,142,.35),rgba(62,207,142,.18),transparent);animation:scanMove 6s linear infinite;top:0;"></div>
+
+    <!-- Dot grid overlay (subtle) -->
+    <svg style="position:absolute;inset:0;width:100%;height:100%;opacity:.06" xmlns="http://www.w3.org/2000/svg">
+      <defs><pattern id="dots" width="36" height="36" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#3ecf8e"/></pattern></defs>
+      <rect width="100%" height="100%" fill="url(#dots)"/>
+    </svg>
+
+    <!-- Diagonal line grid -->
+    <svg style="position:absolute;inset:0;width:100%;height:100%;opacity:.04" xmlns="http://www.w3.org/2000/svg">
+      <defs><pattern id="lines" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M0 60 L60 0" stroke="#3ecf8e" stroke-width=".8"/></pattern></defs>
+      <rect width="100%" height="100%" fill="url(#lines)"/>
+    </svg>
+  </div>
+
+  <!-- ── LOGIN CARD ── -->
+  <div id="li-card" style="position:relative;z-index:10;width:min(420px,92vw);animation:loginFadeUp .6s cubic-bezier(.16,1,.3,1) both .1s;">
+
+    <!-- Logo -->
+    <div style="text-align:center;margin-bottom:28px;">
+      <div style="display:inline-flex;align-items:center;justify-content:center;width:62px;height:62px;border-radius:18px;background:linear-gradient(135deg,#0d2e1a,#153d24);border:1.5px solid rgba(62,207,142,.4);box-shadow:0 0 0 8px rgba(62,207,142,.06),0 0 40px rgba(62,207,142,.3);margin-bottom:16px;position:relative;">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#3ecf8e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <!-- Corner accents -->
+        <svg style="position:absolute;inset:-1px;" width="64" height="64" viewBox="0 0 64 64" fill="none">
+          <path d="M4 20 L4 4 L20 4" stroke="#3ecf8e" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+          <path d="M44 4 L60 4 L60 20" stroke="#3ecf8e" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+          <path d="M4 44 L4 60 L20 60" stroke="#3ecf8e" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+          <path d="M44 60 L60 60 L60 44" stroke="#3ecf8e" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+        </svg>
+      </div>
+      <div style="font-size:24px;font-weight:800;color:#e8f5ee;letter-spacing:-.6px;text-shadow:0 0 30px rgba(62,207,142,.25);">PH Sales</div>
+      <div style="font-size:12.5px;color:#2d6b46;margin-top:5px;letter-spacing:.8px;text-transform:uppercase;font-weight:600;">Management System v4</div>
+    </div>
+
+    <!-- Card -->
+    <div style="background:rgba(6,18,10,.88);border:1px solid rgba(62,207,142,.18);border-radius:22px;padding:34px;backdrop-filter:blur(28px);animation:cardGlow 4s ease-in-out infinite;position:relative;overflow:hidden;">
+
+      <!-- Card inner top-glow -->
+      <div style="position:absolute;top:0;left:50%;transform:translateX(-50%);width:60%;height:1px;background:linear-gradient(90deg,transparent,rgba(62,207,142,.5),transparent);"></div>
+
+      <div style="font-size:17px;font-weight:700;color:#d4edd9;margin-bottom:5px;">Welcome back</div>
+      <div style="font-size:13px;color:#2d6b46;margin-bottom:26px;">Sign in to access your dashboard</div>
+
+      <!-- Username -->
+      <div style="margin-bottom:16px;">
+        <label style="display:block;font-size:10.5px;font-weight:700;color:#2d6b46;text-transform:uppercase;letter-spacing:.7px;margin-bottom:7px;">Username</label>
+        <div style="position:relative;">
+          <svg style="position:absolute;left:13px;top:50%;transform:translateY(-50%);opacity:.45;" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#3ecf8e" stroke-width="2.2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <input id="li-user" type="text" placeholder="admin or user" autocomplete="username"
+            style="width:100%;background:rgba(4,12,7,.8);border:1.5px solid rgba(62,207,142,.14);color:#c8e6cc;border-radius:11px;padding:12px 12px 12px 38px;font-size:14px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s,box-shadow .2s;box-sizing:border-box;"
+            onfocus="this.style.borderColor='rgba(62,207,142,.55)';this.style.boxShadow='0 0 0 3px rgba(62,207,142,.08)'"
+            onblur="this.style.borderColor='rgba(62,207,142,.14)';this.style.boxShadow='none'"
+            onkeydown="handleLoginKey(event)"/>
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div style="margin-bottom:22px;">
+        <label style="display:block;font-size:10.5px;font-weight:700;color:#2d6b46;text-transform:uppercase;letter-spacing:.7px;margin-bottom:7px;">Password</label>
+        <div style="position:relative;">
+          <svg style="position:absolute;left:13px;top:50%;transform:translateY(-50%);opacity:.45;" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#3ecf8e" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <input id="li-pass" type="password" placeholder="••••••••" autocomplete="current-password"
+            style="width:100%;background:rgba(4,12,7,.8);border:1.5px solid rgba(62,207,142,.14);color:#c8e6cc;border-radius:11px;padding:12px 12px 12px 38px;font-size:14px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s,box-shadow .2s;box-sizing:border-box;"
+            onfocus="this.style.borderColor='rgba(62,207,142,.55)';this.style.boxShadow='0 0 0 3px rgba(62,207,142,.08)'"
+            onblur="this.style.borderColor='rgba(62,207,142,.14)';this.style.boxShadow='none'"
+            onkeydown="handleLoginKey(event)"/>
+        </div>
+      </div>
+
+      <div id="li-err" style="color:#f87171;font-size:13px;font-weight:600;margin-bottom:14px;min-height:18px;padding-left:2px;"></div>
+
+      <!-- Sign in button -->
+      <button id="li-btn" onclick="doLogin()"
+        style="width:100%;padding:14px;border:none;border-radius:11px;background:linear-gradient(135deg,#1a7a42,#3ecf8e);color:#040a06;font-size:14px;font-weight:800;font-family:'DM Sans',sans-serif;cursor:pointer;letter-spacing:.3px;transition:filter .15s,transform .1s;animation:btnGlow 3s ease-in-out infinite;position:relative;overflow:hidden;"
+        onmouseover="this.style.filter='brightness(1.1)'" onmouseout="this.style.filter=''"
+        onmousedown="this.style.transform='scale(.98)'" onmouseup="this.style.transform=''">
+        <span style="position:relative;z-index:1;">Sign In →</span>
+        <div style="position:absolute;inset:0;background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.12) 50%,transparent 100%);transform:skewX(-20deg) translateX(-100%);transition:transform .6s;" onmouseover="this.style.transform='skewX(-20deg) translateX(200%)'" onmouseout="this.style.transform='skewX(-20deg) translateX(-100%)'"></div>
+      </button>
+
+      <!-- Footer hint -->
+      <div style="margin-top:20px;padding-top:16px;border-top:1px solid rgba(62,207,142,.08);text-align:center;">
+        <span style="font-size:11px;color:#1a4a2a;">
+          <span style="color:#2d6b46;font-weight:600;">admin</span> · full access
+          &nbsp;<span style="color:#153d24;font-size:10px;">|</span>&nbsp;
+          <span style="color:#2d6b46;font-weight:600;">user</span> · read + pull only
+        </span>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:18px;font-size:11px;color:#153d24;letter-spacing:.3px;">
+      Digitweb Lanka PVT Ltd &nbsp;·&nbsp; Internal Tool
+    </div>
+  </div>
+
+  <!-- ── CANVAS PARTICLE SCRIPT ── -->
+  <script>
+  (function initGeoCanvas(){
+    const canvas=document.getElementById("geo-canvas");
+    if(!canvas)return;
+    const ctx=canvas.getContext("2d");
+    let W,H,nodes=[];
+    const G="#3ecf8e";
+
+    function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;buildNodes();}
+    function buildNodes(){
+      nodes=[];
+      const count=Math.floor((W*H)/18000);
+      for(let i=0;i<count;i++){
+        nodes.push({
+          x:Math.random()*W, y:Math.random()*H,
+          vx:(Math.random()-.5)*.4, vy:(Math.random()-.5)*.4,
+          r:Math.random()*2+1,
+          shape:["circle","triangle","square","diamond"][Math.floor(Math.random()*4)],
+          angle:Math.random()*Math.PI*2,
+          va:(Math.random()-.5)*.015,
+          size:Math.random()*6+4
+        });
+      }
+    }
+
+    function drawShape(node){
+      ctx.save();
+      ctx.translate(node.x,node.y);
+      ctx.rotate(node.angle);
+      ctx.strokeStyle=G;
+      ctx.lineWidth=.8;
+      ctx.globalAlpha=.35;
+      const s=node.size;
+      if(node.shape==="circle"){
+        ctx.beginPath();ctx.arc(0,0,s,0,Math.PI*2);ctx.stroke();
+      }else if(node.shape==="triangle"){
+        ctx.beginPath();ctx.moveTo(0,-s);ctx.lineTo(s*.87,s*.5);ctx.lineTo(-s*.87,s*.5);ctx.closePath();ctx.stroke();
+      }else if(node.shape==="square"){
+        ctx.beginPath();ctx.rect(-s/2,-s/2,s,s);ctx.stroke();
+      }else if(node.shape==="diamond"){
+        ctx.beginPath();ctx.moveTo(0,-s);ctx.lineTo(s,0);ctx.lineTo(0,s);ctx.lineTo(-s,0);ctx.closePath();ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function draw(){
+      ctx.clearRect(0,0,W,H);
+      // connections
+      for(let i=0;i<nodes.length;i++){
+        for(let j=i+1;j<nodes.length;j++){
+          const dx=nodes[i].x-nodes[j].x, dy=nodes[i].y-nodes[j].y;
+          const dist=Math.sqrt(dx*dx+dy*dy);
+          if(dist<160){
+            ctx.beginPath();
+            ctx.moveTo(nodes[i].x,nodes[i].y);
+            ctx.lineTo(nodes[j].x,nodes[j].y);
+            ctx.strokeStyle=G;
+            ctx.globalAlpha=(1-dist/160)*.12;
+            ctx.lineWidth=.6;
+            ctx.stroke();
+          }
+        }
+      }
+      // nodes
+      nodes.forEach(n=>{
+        drawShape(n);
+        // update
+        n.x+=n.vx; n.y+=n.vy; n.angle+=n.va;
+        if(n.x<-20)n.x=W+20; if(n.x>W+20)n.x=-20;
+        if(n.y<-20)n.y=H+20; if(n.y>H+20)n.y=-20;
+      });
+      requestAnimationFrame(draw);
+    }
+
+    resize();
+    window.addEventListener("resize",resize);
+    draw();
+  })();
+  </script>
+</div>
+
+<!-- ═══ APP ═════════════════════════════════════════════════════ -->
+<div id="app-root" style="display:none;">
+<div class="app">
+  <div class="sb">
+    <div class="sb-logo">
+      <div class="logo-m">PH Sales</div>
+      <div class="logo-s">Management System v4</div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="sb-status" id="sb-status"></div>
+    <div style="padding:10px;">
+      <button id="logout-btn" onclick="logout()" class="btn btn-ghost" style="width:100%;font-size:12px;color:var(--t3);justify-content:center;">Logout</button>
+    </div>
+  </div>
+  <div class="main" id="main"></div>
+</div>
+</div>
+<!-- MODAL -->
+<div class="overlay hidden" id="overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-hd"><span class="modal-ttl" id="modal-title"></span><button class="modal-x" onclick="hideModal()">✕</button></div>
+    <div class="modal-bd" id="modal-body"></div>
+  </div>
+</div>
+<!-- PROFILE OVERLAY -->
+<div class="overlay hidden" id="prof-overlay" onclick="closeProfModal(event)">
+  <div class="modal xwide" id="prof-modal">
+    <div class="modal-hd"><span class="modal-ttl" id="prof-title"></span><button class="modal-x" onclick="hideProfModal()">✕</button></div>
+    <div class="modal-bd" id="prof-body"></div>
+  </div>
+</div>
+<div class="tstack" id="tstack"></div>
+<script>
+// ═══ CONFIG ═══════════════════════════════════════════════════
+function getScriptURL(){return localStorage.getItem("ph_script_url")||"";}
+function setScriptURL(url){localStorage.setItem("ph_script_url",url.trim());}
+
+// ═══ CONSTANTS ════════════════════════════════════════════════
+const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const CYCLES=["Cycle 1","Cycle 2","Cycle 3","Cycle 4","Cycle 5","Cycle 6"];
+
+// ═══ STATE ════════════════════════════════════════════════════
+let S={
+  page:"dashboard", dashTab:"performance",
+  employees:[],masters:{countries:[],brands:[],platforms:[]},
+  allSales:[],ids:[],settings:{yoyTarget:30},
+  // dashboard filters
+  dashMonth:MONTHS[new Date().getMonth()],dashYear:"2026",
+  dashTL:"",dashEmp:"",dashCountry:"",dashBrand:"",dashPlatform:"",
+  masterTab:"countries",
+  idSearch:"",idEmp:"",idCountry:"",idPlatform:"",idCycle:"",
+  bulkRows:[],charts:{}
+};
+
+// ═══ LOCAL DB (UPGRADED WITH MULTI-CHUNK COMPATIBILITY) ═══════
+function lsGet(k) {
+  try {
+    // If it's the sales data, it might be split into chunks
+    if (k === 'sales') {
+      const manifests = localStorage.getItem('sales_manifest');
+      if (manifests) {
+        const chunkKeys = JSON.parse(manifests);
+        let completeData = [];
+        chunkKeys.forEach(chunkKey => {
+          const part = localStorage.getItem(chunkKey);
+          if (part) completeData = completeData.concat(JSON.parse(part));
+        });
+        return completeData;
+      }
+    }
+    // Fallback standard behavior for regular items
+    return JSON.parse(localStorage.getItem(k) || "[]");
+  } catch(e) {
+    console.error("Storage read error:", e);
+    return [];
+  }
+}
+
+function lsGetObj(k){try{return JSON.parse(localStorage.getItem(k)||"{}");}catch{return{};}}
+
+function lsSet(k, v) {
+  try {
+    if (k === 'sales' && Array.isArray(v)) {
+      // Clear any old structural chunks first to prevent residual storage leaking
+      const oldManifest = localStorage.getItem('sales_manifest');
+      if (oldManifest) {
+        JSON.parse(oldManifest).forEach(oldKey => localStorage.removeItem(oldKey));
+      }
+
+      const CHUNK_SIZE = 2500; // Splits data safely into small, digestible row sets
+      const totalRows = v.length;
+      const chunkKeys = [];
+      let index = 0;
+      let partCounter = 0;
+
+      while (index < totalRows) {
+        const chunk = v.slice(index, index + CHUNK_SIZE);
+        const chunkKey = `sales_part_${partCounter}`;
+        localStorage.setItem(chunkKey, JSON.stringify(chunk));
+        chunkKeys.push(chunkKey);
+        index += CHUNK_SIZE;
+        partCounter++;
+      }
+      
+      localStorage.setItem('sales_manifest', JSON.stringify(chunkKeys));
+      return;
+    }
+    
+    // Normal storage fallback execution for configuration structures
+    localStorage.setItem(k, JSON.stringify(v));
+  } catch(e) {
+    console.error("Storage quota overflow prevented:", e);
+  }
+}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+
+function localDB(action,p={}){
+  const upsert=key=>{
+    const rows=lsGet(key);
+    if(p.id){const i=rows.findIndex(r=>r.id===p.id);if(i!==-1){rows[i]=p;lsSet(key,rows);return{ok:true};}}
+    rows.push({...p,id:uid()});lsSet(key,rows);return{ok:true};
+  };
+  switch(action){
+    case"getEmployees":return lsGet("employees");
+    case"saveEmployee":return upsert("employees");
+    case"deleteEmployee":lsSet("employees",lsGet("employees").filter(r=>r.id!==p.id));return{ok:true};
+    case"getMasters":return{countries:lsGet("countries"),brands:lsGet("brands"),platforms:lsGet("platforms")};
+    case"saveMaster":return upsert(p.type);
+    case"deleteMaster":lsSet(p.type,lsGet(p.type).filter(r=>r.id!==p.id));return{ok:true};
+    case"getIDs":return lsGet("ids");
+    case"saveID":return upsert("ids");
+    case"deleteID":lsSet("ids",lsGet("ids").filter(r=>r.id!==p.id));return{ok:true};
+    case"bulkSaveIDs":{
+      const ex=lsGet("ids");
+      const keys=new Set(ex.map(r=>r.marketplaceId+"|"+r.platform+"|"+r.cycle));
+      const add=(p.rows||[]).filter(r=>r.marketplaceId&&!keys.has(r.marketplaceId+"|"+r.platform+"|"+r.cycle));
+      add.forEach(r=>{if(!r.id)r.id=uid();});
+      lsSet("ids",[...ex,...add]);return{ok:true,count:add.length};
+    }
+    case"getSales":return lsGet("sales");
+    case"getReports":{
+      const sal=lsGet("sales");const m={};
+      sal.forEach(r=>{
+        if(!m[r.reportId])m[r.reportId]={...r,rowCount:0,totalSales:0,totalOrders:0};
+        m[r.reportId].rowCount++;m[r.reportId].totalSales+=Number(r.sales)||0;m[r.reportId].totalOrders+=Number(r.orders)||0;
+      });return Object.values(m);
+    }
+    case"saveSalesReport":{
+      const sal=lsGet("sales");const rid=p.reportId||uid();
+      const kept=sal.filter(r=>r.reportId!==rid);
+      const add=(p.entries||[]).map(e=>({...e,reportId:rid,reportName:p.reportName,brand:p.brand,country:p.country,platform:p.platform,month:p.month,year:String(p.year),reportType:p.reportType||"current",cycle:p.cycle,uploadedAt:new Date().toISOString()}));
+      lsSet("sales",[...kept,...add]);return{ok:true,reportId:rid};
+    }
+    case"deleteSalesReport":lsSet("sales",lsGet("sales").filter(r=>r.reportId!==p.reportId));return{ok:true};
+    case"getSettings":return lsGetObj("settings");
+    case"saveSettings":lsSet("settings",{...lsGetObj("settings"),...p});return{ok:true};
+    default:return{error:"Unknown:"+action};
+  }
+}
+
+// ═══ API ══════════════════════════════════════════════════════
+async function api(action,payload={}){
+  const url=getScriptURL();
+  if(!url)return localDB(action,payload);
+  const res=await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action,...payload}),redirect:"follow"});
+  const text=await res.text();
+  let data;
+  try{data=JSON.parse(text);}catch(e){throw new Error("Invalid response: "+text.slice(0,100));}
+  if(data&&data.error)throw new Error(data.error);
+  return data;
+}
+
+async function apiPing(url){
+  try{
+    const res=await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action:"ping"}),redirect:"follow"});
+    const data=JSON.parse(await res.text());
+    return{ok:!!(data&&(data.ok||data.status==="connected")),raw:JSON.stringify(data)};
+  }catch(e){return{ok:false,raw:e.message};}
+}
+
+// ═══ SEED ════════════════════════════════════════════════════
+function initSeed(){
+  if(localStorage.getItem("v4_seeded"))return;
+  // Only seed if employees sheet is empty
+  if(!lsGet("employees").length){
+    lsSet("employees",[
+      {id:uid(),name:"Jasmini",role:"Team Leader",teamLeader:"",category:"General"},
+      {id:uid(),name:"Thuwaraga",role:"Team Leader",teamLeader:"",category:"General"},
+      {id:uid(),name:"Utharsika",role:"Team Leader",teamLeader:"",category:"General"},
+      {id:uid(),name:"Jubista",role:"Team Leader",teamLeader:"",category:"General"},
+      {id:uid(),name:"Renuha",role:"Team Leader",teamLeader:"",category:"General"},
+      {id:uid(),name:"Dilani",role:"PH",teamLeader:"Jasmini",category:"Wall Sconce, Pendant"},
+      {id:uid(),name:"Theepana",role:"PH",teamLeader:"Jasmini",category:"Bulbs, LED Strip"},
+      {id:uid(),name:"Prasath",role:"PH",teamLeader:"Jasmini",category:"Flood Lights"},
+      {id:uid(),name:"Saranya",role:"PH",teamLeader:"Jasmini",category:"Downlights"},
+      {id:uid(),name:"Abisha",role:"PH",teamLeader:"Jasmini",category:"Batten Lights"},
+      {id:uid(),name:"Paul Roshan",role:"PH",teamLeader:"Thuwaraga",category:"Wall Lights"},
+      {id:uid(),name:"Tharsika Jaffna",role:"PH",teamLeader:"Thuwaraga",category:"Ceiling Lights"},
+      {id:uid(),name:"Shimee",role:"PH",teamLeader:"Thuwaraga",category:"Wall Sconce"},
+      {id:uid(),name:"Poovitha",role:"PH",teamLeader:"Thuwaraga",category:"Lamp Shades"},
+      {id:uid(),name:"Ahalika",role:"PH",teamLeader:"Thuwaraga",category:"Plug-in Lights"},
+      {id:uid(),name:"Abinaya",role:"PH",teamLeader:"Utharsika",category:"Pendant Lights"},
+      {id:uid(),name:"Arudchelvi",role:"PH",teamLeader:"Utharsika",category:"Floor Lamps"},
+      {id:uid(),name:"Thanusha",role:"PH",teamLeader:"Utharsika",category:"Bathroom Lights"},
+      {id:uid(),name:"Shanthini",role:"PH",teamLeader:"Utharsika",category:"Outdoor Lights"},
+      {id:uid(),name:"Anoja",role:"PH",teamLeader:"Utharsika",category:"Strip Lights"},
+      {id:uid(),name:"Mothajini",role:"PH",teamLeader:"Jubista",category:"Flush Mount"},
+      {id:uid(),name:"Tharsika Nelliyadi",role:"PH",teamLeader:"Jubista",category:"Spare Parts"},
+      {id:uid(),name:"Illakiya",role:"PH",teamLeader:"Jubista",category:"LED Bulbs"},
+      {id:uid(),name:"Preethi",role:"PH",teamLeader:"Jubista",category:"Ceiling Roses"},
+      {id:uid(),name:"Dilakshika",role:"PH",teamLeader:"Jubista",category:"Track Lighting"},
+      {id:uid(),name:"Thojika",role:"PH",teamLeader:"Renuha",category:"Chain, Connectors"},
+      {id:uid(),name:"Nithushana",role:"PH",teamLeader:"Renuha",category:"Solar Lights"},
+      {id:uid(),name:"Tharshana",role:"PH",teamLeader:"Renuha",category:"Motion Sensor"},
+      {id:uid(),name:"Vaishnavi",role:"PH",teamLeader:"Renuha",category:"Emergency Lights"},
+      {id:uid(),name:"Kobitharshan",role:"PH",teamLeader:"",category:"General"},
+      {id:uid(),name:"Saranjan",role:"PH",teamLeader:"",category:"General"},
+      {id:uid(),name:"Thilakshika",role:"PH",teamLeader:"",category:"General"},
+    ]);
+  }
+  if(!lsGet("countries").length) lsSet("countries",[{id:uid(),name:"UK"},{id:uid(),name:"US"},{id:uid(),name:"DE"}]);
+  if(!lsGet("brands").length) lsSet("brands",[{id:uid(),name:"LEDSone"},{id:uid(),name:"DCVoltage"},{id:uid(),name:"Electricalsone"},{id:uid(),name:"SunSone"},{id:uid(),name:"Huttenlampen"}]);
+  if(!lsGet("platforms").length) lsSet("platforms",[{id:uid(),name:"Amazon"},{id:uid(),name:"eBay"},{id:uid(),name:"B&Q"},{id:uid(),name:"Shopify"},{id:uid(),name:"Wayfair"}]);
+  if(!lsGetObj("settings").yoyTarget) lsSet("settings",{yoyTarget:30});
+  localStorage.setItem("v4_seeded","1");
+}
+initSeed();
+
+// ═══ UTILS ════════════════════════════════════════════════════
+const fmt=n=>(isNaN(n)||n==null)?"—":new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP",maximumFractionDigits:0}).format(n);
+const fmtN=n=>(isNaN(n)||n==null)?"—":new Intl.NumberFormat("en-GB").format(n);
+const parseNum=s=>parseFloat(String(s).replace(/[^0-9.-]/g,""))||0;
+const esc=s=>String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+
+function deltaHTML(val,suffix="",size=11){
+  if(val==null||isNaN(val))return`<span style="font-size:${size}px;color:var(--t3)">—</span>`;
+  const up=val>=0;
+  return`<span style="font-size:${size}px;font-weight:700;color:${up?"var(--green)":"var(--red)"}">${up?"▲":"▼"} ${Math.abs(val).toFixed(1)}${suffix}</span>`;
+}
+
+function progressHTML(pct){
+  if(pct==null||isNaN(pct))return`<span style="font-size:11px;color:var(--t3)">—</span>`;
+  const c=pct>=100?"var(--green)":pct>=70?"var(--amber)":"var(--red)";
+  const w=Math.min(pct,100).toFixed(0);
+  return`<div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:${w}%;background:${c}"></div></div><span class="prog-pct" style="color:${c}">${pct.toFixed(0)}%</span></div>`;
+}
+
+function parseCSV(text){
+  return text.trim().split("\n").filter(Boolean).map(line=>{
+    const p=line.split(",").map(s=>s.trim().replace(/^"|"$/g,""));
+    return{marketplaceId:p[0]||"",sales:parseNum(p[1]),orders:parseInt(p[2])||0};
+  }).filter(r=>r.marketplaceId);
+}
+
+function parseBulkCSV(text){
+  const lines=text.trim().split("\n").filter(Boolean);
+  const first=lines[0].toLowerCase();
+  const start=(first.includes("employeename")||first.includes("marketplaceid"))?1:0;
+  return lines.slice(start).map(line=>{
+    const p=line.split(",").map(s=>s.trim().replace(/^"|"$/g,""));
+    return{employeeName:p[0]||"",marketplaceId:p[1]||"",country:p[2]||"",brand:p[3]||"",platform:p[4]||"",cycle:p[5]||"Cycle 1",category:p[6]||""};
+  }).filter(r=>r.employeeName&&r.marketplaceId);
+}
+
+// Build ID → employee map
+function buildIdMap(){const m={};S.ids.forEach(id=>{m[id.marketplaceId]=id;});return m;}
+function buildEmpTlMap(){const m={};S.employees.forEach(e=>{
+  // TLs map to themselves so they appear when filtering by their own team
+  m[e.name]=e.role==="Team Leader"?e.name:e.teamLeader;
+});return m;}
+
+// KEY FIX: aggregate sales by employee using ID map
+// curYear sales = reportType "current" for selected year
+// lyrSales = reportType "lastyear" tagged for selected year, OR reportType "current" for (year-1)
+function getSalesFor(year,reportType){
+  return S.allSales.filter(s=>String(s.year)===String(year)&&(s.reportType||"current")===reportType);
+}
+
+function aggByEmp(salesRows,idMap,filters={}){
+  const m={};
+  salesRows.forEach(s=>{
+    const idRow=idMap[s.marketplaceId];
+    if(!idRow)return;
+    if(filters.country&&idRow.country!==filters.country)return;
+    if(filters.brand&&idRow.brand!==filters.brand)return;
+    if(filters.platform&&idRow.platform!==filters.platform)return;
+    const emp=idRow.employeeName;if(!emp)return;
+    if(!m[emp])m[emp]={sales:0,orders:0,ids:new Set()};
+    m[emp].sales+=Number(s.sales)||0;
+    m[emp].orders+=Number(s.orders)||0;
+    m[emp].ids.add(s.marketplaceId);
+  });
+  return m;
+}
+
+// ═══ NOTIFY (big centered) + TOAST (small) ═══════════════════
+function notify(msg,type="ok",duration=3000){
+  document.querySelectorAll(".notify").forEach(e=>e.remove());
+  const el=document.createElement("div");
+  el.className=`notify ${type}`;
+  el.innerHTML=`<span>${type==="ok"?"✓":type==="err"?"✕":"ℹ"}</span><span>${msg}</span>`;
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),duration);
+}
+function toast(msg,type="ok"){
+  const el=document.createElement("div");
+  el.className="toast"+(type==="err"?" err":"");
+  el.textContent=msg;
+  document.getElementById("tstack").appendChild(el);
+  setTimeout(()=>el.remove(),3000);
+}
+
+// ═══ MODAL ═══════════════════════════════════════════════════
+function showModal(title,html,wide=false,xwide=false){
+  document.getElementById("modal-title").textContent=title;
+  document.getElementById("modal-body").innerHTML=html;
+  document.getElementById("modal").className="modal"+(xwide?" xwide":wide?" wide":"");
+  document.getElementById("overlay").classList.remove("hidden");
+}
+function hideModal(){document.getElementById("overlay").classList.add("hidden");}
+function closeModal(e){if(e.target===document.getElementById("overlay"))hideModal();}
+function hideProfModal(){document.getElementById("prof-overlay").classList.add("hidden");}
+function closeProfModal(e){if(e.target===document.getElementById("prof-overlay"))hideProfModal();}
+
+// ═══ NAV ══════════════════════════════════════════════════════
+const NAV=[
+  {id:"dashboard",icon:"◈",label:"Dashboard"},
+  {id:"employees",icon:"◉",label:"Employees"},
+  {id:"masters",icon:"◇",label:"Masters"},
+  {id:"ids",icon:"▣",label:"ID Management"},
+  {id:"sales",icon:"▲",label:"Sales Reports"},
+  {id:"settings",icon:"⚙",label:"Settings & Sync"},
+];
+
+function renderNav(){
+  document.getElementById("nav").innerHTML=NAV.map(n=>`
+    <button class="ni ${S.page===n.id?"on":""}" onclick="navigate('${n.id}')">
+      <span class="ni-ic">${n.icon}</span>${n.label}
+    </button>`).join("");
+  const url=getScriptURL();
+  const el=document.getElementById("sb-status");
+  if(url){
+    el.style.cssText="background:var(--green-d);border:1px solid rgba(62,207,142,.25);color:var(--green);";
+    el.innerHTML=`<div style="display:flex;align-items:center;gap:6px;margin-bottom:3px"><span style="width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block"></span><strong>Connected</strong></div><div style="font-size:10px;opacity:.7;word-break:break-all">${url.slice(0,42)}…</div>`;
+  }else{
+    el.style.cssText="background:var(--amber-d);border:1px solid rgba(245,166,35,.25);color:var(--amber);";
+    el.innerHTML=`<div style="display:flex;align-items:center;gap:6px;margin-bottom:3px"><span style="width:8px;height:8px;border-radius:50%;background:var(--amber);display:inline-block"></span><strong>Not Connected</strong></div><div style="font-size:10px;opacity:.8">Go to Settings & Sync</div>`;
+  }
+}
+
+function navigate(page){S.page=page;renderNav();renderPage();}
+
+// ═══ LOAD DATA — instant local render, Sheet sync is fire-and-forget ══
+function loadAll(){
+  // Load from localStorage instantly — zero network wait
+  S.employees=lsGet("employees");
+  S.masters={countries:lsGet("countries"),brands:lsGet("brands"),platforms:lsGet("platforms")};
+  S.allSales=lsGet("sales");
+  S.ids=lsGet("ids");
+  S.settings=lsGetObj("settings")||{yoyTarget:30};
+  renderPage(); // show immediately
+
+  // Fire-and-forget background Sheet sync — never blocks UI
+  if(getScriptURL()) syncFromSheet();
+}
+
+function syncFromSheet(){
+  // Each fetch is independent — if one fails others still work
+  api("getEmployees").then(d=>{if(Array.isArray(d)&&d.length){S.employees=d;lsSet("employees",d);}}).catch(()=>{});
+  api("getMasters").then(d=>{if(d&&d.countries){S.masters=d;lsSet("countries",d.countries||[]);lsSet("brands",d.brands||[]);lsSet("platforms",d.platforms||[]);}}).catch(()=>{});
+  api("getSales").then(d=>{if(Array.isArray(d)){S.allSales=d;lsSet("sales",d);if(S.page==="dashboard")renderPage();}}).catch(()=>{});
+  api("getIDs").then(d=>{if(Array.isArray(d)&&d.length){S.ids=d;lsSet("ids",d);}}).catch(()=>{});
+  api("getSettings").then(d=>{if(d&&d.yoyTarget!=null){S.settings=d;lsSet("settings",d);}}).catch(()=>{});
+}
+
+// ═══ RENDER ═══════════════════════════════════════════════════
+function renderPage(){
+  destroyCharts();
+  const main=document.getElementById("main");
+  if(S.page==="dashboard")     {main.innerHTML=renderDashboard();initDashCharts();}
+  else if(S.page==="employees") main.innerHTML=renderEmployees();
+  else if(S.page==="masters")   main.innerHTML=renderMasters();
+  else if(S.page==="ids")       main.innerHTML=renderIDs();
+  else if(S.page==="sales")    {main.innerHTML=renderSalesPage();setTimeout(loadSalesTable,50);}
+  else if(S.page==="settings")  main.innerHTML=renderSettings();
+  // Role enforcement — disable Push for non-admin users after every render
+  setTimeout(()=>{if(typeof currentUser!=="undefined"&&currentUser&&currentUser.role==="user")enforcePushBlock();},60);
+}
+function destroyCharts(){
+  Object.values(S.charts).forEach(c=>{try{c.destroy();}catch{}});
+  S.charts={};
+}
+
+// ═══════════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════════
+function getDashMetrics(){
+  const idMap=buildIdMap();
+  const empTlMap=buildEmpTlMap();
+  const yr=S.dashYear;
+  const mo=S.dashMonth;
+  const tgtPct=Number(S.settings.yoyTarget)||30;
+  const f={country:S.dashCountry,brand:S.dashBrand,platform:S.dashPlatform};
+
+  // CORRECT LOGIC:
+  // "Current year" sales = year=selectedYear, reportType=current
+  // "Last year" sales = year=selectedYear, reportType=lastyear
+  //                  OR year=(selectedYear-1), reportType=current
+  const curYearAll =getSalesFor(yr,"current");
+  const lyrFromTag =getSalesFor(yr,"lastyear");
+  const lyrFromPrev=getSalesFor(Number(yr)-1,"current");
+  // Combine both sources of last year data (tag takes priority, prev year fills gaps)
+  const lyrAll=[...lyrFromTag,...lyrFromPrev];
+
+  const prevMo=MONTHS[(MONTHS.indexOf(mo)-1+12)%12];
+  // For prevMonth MoM: if prevMonth is Dec and year is 2026, look at Nov 2026 current
+  const prevMoSales=curYearAll.filter(s=>s.month===prevMo);
+
+  const curMoSales=curYearAll.filter(s=>s.month===mo);
+  const lyrMoSales=lyrAll.filter(s=>s.month===mo);
+
+  const curMoAgg =aggByEmp(curMoSales,idMap,f);
+  const lyrMoAgg =aggByEmp(lyrMoSales,idMap,f);
+  const prevMoAgg=aggByEmp(prevMoSales,idMap,f);
+
+  // Get all employee names from both current and last year
+  const allNames=[...new Set([...Object.keys(curMoAgg),...Object.keys(lyrMoAgg)])].sort();
+
+  // Apply TL/emp filters
+  let rows=allNames.map(name=>{
+    const tl=empTlMap[name]||"";
+    const cur=curMoAgg[name]||{sales:0,orders:0,ids:new Set()};
+    const lyr=lyrMoAgg[name]||{sales:0,orders:0,ids:new Set()};
+    const prev=prevMoAgg[name]||{sales:0,orders:0,ids:new Set()};
+    const tgtO=lyr.orders*(1+tgtPct/100);
+    const tgtS=lyr.sales*(1+tgtPct/100);
+    return{name,tl,cur,lyr,prev,tgtO,tgtS,
+      orderAch:tgtO>0?(cur.orders/tgtO)*100:null,
+      salesAch:tgtS>0?(cur.sales/tgtS)*100:null,
+      momO:prev.orders>0?((cur.orders-prev.orders)/prev.orders)*100:null,
+      momS:prev.sales>0?((cur.sales-prev.sales)/prev.sales)*100:null,
+      yoyO:lyr.orders>0?((cur.orders-lyr.orders)/lyr.orders)*100:null,
+      yoyS:lyr.sales>0?((cur.sales-lyr.sales)/lyr.sales)*100:null,
+      aov:cur.orders>0?cur.sales/cur.orders:0,
+    };
+  });
+
+  if(S.dashTL) rows=rows.filter(r=>r.tl===S.dashTL);
+  if(S.dashEmp) rows=rows.filter(r=>r.name===S.dashEmp);
+
+  // Monthly trend for charts
+  const monthly=MONTHS.map(m=>{
+    const c=aggByEmp(curYearAll.filter(s=>s.month===m),idMap,f);
+    const l=aggByEmp(lyrAll.filter(s=>s.month===m),idMap,f);
+    return{
+      month:m,
+      curS:Object.values(c).reduce((s,r)=>s+r.sales,0),
+      lyrS:Object.values(l).reduce((s,r)=>s+r.sales,0),
+      curO:Object.values(c).reduce((s,r)=>s+r.orders,0),
+      lyrO:Object.values(l).reduce((s,r)=>s+r.orders,0),
+    };
+  });
+
+  const totCurS=rows.reduce((s,r)=>s+r.cur.sales,0);
+  const totCurO=rows.reduce((s,r)=>s+r.cur.orders,0);
+  const totLyrS=rows.reduce((s,r)=>s+r.lyr.sales,0);
+  const totLyrO=rows.reduce((s,r)=>s+r.lyr.orders,0);
+  const totTgtO=rows.reduce((s,r)=>s+r.tgtO,0);
+  const totTgtS=rows.reduce((s,r)=>s+r.tgtS,0);
+
+  return{rows,monthly,totCurS,totCurO,totLyrS,totLyrO,totTgtO,totTgtS,tgtPct};
+}
+
+function renderDashboard(){
+  const d=getDashMetrics();
+  const tls=S.employees.filter(e=>e.role==="Team Leader").map(e=>e.name);
+  const phs=S.employees.filter(e=>e.role==="PH");
+  const oAch=d.totTgtO>0?(d.totCurO/d.totTgtO)*100:null;
+  const sAch=d.totTgtS>0?(d.totCurS/d.totTgtS)*100:null;
+  const yoyS=d.totLyrS>0?((d.totCurS-d.totLyrS)/d.totLyrS)*100:null;
+  const yoyO=d.totLyrO>0?((d.totCurO-d.totLyrO)/d.totLyrO)*100:null;
+  const topRows=[...d.rows].filter(r=>r.tgtO>0).sort((a,b)=>(b.orderAch||0)-(a.orderAch||0)).slice(0,14);
+
+  return`<div class="pg">
+  <div class="pghd">
+    <h1 class="pgtitle">Dashboard</h1>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <select class="ctrl-sel" onchange="S.dashMonth=this.value;renderPage()">${MONTHS.map(m=>`<option ${S.dashMonth===m?"selected":""}>${m}</option>`).join("")}</select>
+      <select class="ctrl-sel" onchange="S.dashYear=this.value;renderPage()">${["2024","2025","2026","2027"].map(y=>`<option ${S.dashYear===y?"selected":""}>${y}</option>`).join("")}</select>
+      <div class="target-box">
+        <span class="target-lbl">YoY Target</span>
+        <input class="target-inp" id="tgt-inp" type="number" min="0" max="500" value="${S.settings.yoyTarget||30}"/>
+        <span class="target-lbl">%</span>
+        <button class="btn btn-primary btn-sm" onclick="saveTarget()">Set</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE TABS -->
+  <div class="page-tabs">
+    <button class="ptab ${S.dashTab==="performance"?"on":""}" onclick="S.dashTab='performance';renderPage()">📊 Performance</button>
+    <button class="ptab ${S.dashTab==="market"?"on":""}" onclick="S.dashTab='market';renderPage()">🌍 Market View</button>
+    <button class="ptab ${S.dashTab==="overview"?"on":""}" onclick="S.dashTab='overview';renderPage()">🏆 Team Overview</button>
+  </div>
+
+  ${S.dashTab==="performance"?renderPerfTab(d,tls,phs,oAch,sAch,yoyS,yoyO,topRows):""}
+  ${S.dashTab==="market"?renderMarketTab():""}
+  ${S.dashTab==="overview"?renderOverviewTab(d):""}
+</div>`;
+}
+
+function renderPerfTab(d,tls,phs,oAch,sAch,yoyS,yoyO,topRows){
+  return`
+  <!-- KPIs -->
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-lbl">This Month Sales</div><div class="kpi-val green">${fmt(d.totCurS)}</div><div style="margin-top:4px">${deltaHTML(yoyS,"% YoY")}</div></div>
+    <div class="kpi"><div class="kpi-lbl">This Month Orders</div><div class="kpi-val blue">${fmtN(d.totCurO)}</div><div style="margin-top:4px">${deltaHTML(yoyO,"% YoY")}</div></div>
+    <div class="kpi"><div class="kpi-lbl">Order Target +${d.tgtPct}% YoY</div><div class="kpi-val amber">${fmtN(Math.round(d.totTgtO))}</div><div style="margin-top:6px">${progressHTML(oAch)}</div></div>
+    <div class="kpi"><div class="kpi-lbl">Sales Target</div><div class="kpi-val purple">${fmt(d.totTgtS)}</div><div style="margin-top:6px">${progressHTML(sAch)}</div></div>
+    <div class="kpi"><div class="kpi-lbl">LY Same Month Sales</div><div class="kpi-val" style="color:var(--t2)">${fmt(d.totLyrS)}</div><div style="margin-top:4px;font-size:10px;color:var(--t3)">Basis for target</div></div>
+    <div class="kpi"><div class="kpi-lbl">LY Same Month Orders</div><div class="kpi-val" style="color:var(--t2)">${fmtN(d.totLyrO)}</div><div style="margin-top:4px;font-size:10px;color:var(--t3)">Basis for target</div></div>
+  </div>
+
+  <!-- CHARTS -->
+  <div class="chart-grid">
+    <div class="chart-card"><div class="chart-title">Monthly Sales — ${S.dashYear} vs ${Number(S.dashYear)-1}</div><div class="chart-wrap"><canvas id="ch-sales"></canvas></div></div>
+    <div class="chart-card"><div class="chart-title">Monthly Orders — ${S.dashYear} vs ${Number(S.dashYear)-1}</div><div class="chart-wrap"><canvas id="ch-orders"></canvas></div></div>
+    <div class="chart-card full"><div class="chart-title">Order Target Achievement % — ${S.dashMonth} ${S.dashYear} (Target = LY +${d.tgtPct}%)</div><div class="chart-wrap" style="height:210px"><canvas id="ch-ach"></canvas></div></div>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="fbar">
+    <select onchange="S.dashTL=this.value;S.dashEmp='';renderPage()"><option value="">All Team Leaders</option>${tls.map(t=>`<option ${S.dashTL===t?"selected":""}>${esc(t)}</option>`).join("")}</select>
+    <select onchange="S.dashEmp=this.value;renderPage()"><option value="">All Employees</option>${S.employees.filter(e=>!S.dashTL||(e.role==="Team Leader"?e.name===S.dashTL:e.teamLeader===S.dashTL)).map(e=>`<option ${S.dashEmp===e.name?"selected":""}>${esc(e.name)}</option>`).join("")}</select>
+    <select onchange="S.dashCountry=this.value;renderPage()"><option value="">All Countries</option>${S.masters.countries.map(c=>`<option ${S.dashCountry===c.name?"selected":""}>${esc(c.name)}</option>`).join("")}</select>
+    <select onchange="S.dashBrand=this.value;renderPage()"><option value="">All Brands</option>${S.masters.brands.map(b=>`<option ${S.dashBrand===b.name?"selected":""}>${esc(b.name)}</option>`).join("")}</select>
+    <select onchange="S.dashPlatform=this.value;renderPage()"><option value="">All Platforms</option>${S.masters.platforms.map(p=>`<option ${S.dashPlatform===p.name?"selected":""}>${esc(p.name)}</option>`).join("")}</select>
+    <button class="btn btn-ghost btn-sm" onclick="S.dashTL='';S.dashEmp='';S.dashCountry='';S.dashBrand='';S.dashPlatform='';renderPage()">Clear</button>
+    <span class="cnt">${d.rows.length} employees</span>
+  </div>
+
+  <!-- TABLE -->
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr>
+      <th>Employee</th><th>TL</th>
+      <th class="r">LY Orders</th><th class="r">LY Sales</th>
+      <th class="r">Target Orders<br><span style="font-weight:400;color:var(--t3)">LY ×${(1+d.tgtPct/100).toFixed(2)}</span></th>
+      <th class="r">This Month Orders</th><th class="r">This Month Sales</th>
+      <th class="r">AOV</th>
+      <th style="min-width:100px">Order Ach.</th>
+      <th style="min-width:100px">Sales Ach.</th>
+      <th class="r">MoM</th><th class="r">YoY</th>
+      <th></th>
+    </tr></thead>
+    <tbody>
+    ${d.rows.length===0?`<tr class="empty-row"><td colspan="13">No data for ${S.dashMonth} ${S.dashYear} — upload a Current sales report for this month/year</td></tr>`:""}
+    ${d.rows.map(r=>`<tr onclick="openProfile('${esc(r.name)}')">
+      <td class="bold">${esc(r.name)}</td>
+      <td class="dim" style="font-size:11px">${esc(r.tl)||"—"}</td>
+      <td class="r dim">${fmtN(r.lyr.orders)}</td>
+      <td class="r dim">${fmt(r.lyr.sales)}</td>
+      <td class="r amber-t bold">${fmtN(Math.round(r.tgtO))}</td>
+      <td class="r bold">${fmtN(r.cur.orders)}</td>
+      <td class="r green-t bold">${fmt(r.cur.sales)}</td>
+      <td class="r">${r.aov>0?fmt(r.aov):"—"}</td>
+      <td>${progressHTML(r.orderAch)}</td>
+      <td>${progressHTML(r.salesAch)}</td>
+      <td class="r">${deltaHTML(r.momO,"%")}</td>
+      <td class="r">${deltaHTML(r.yoyO,"%")}</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openProfile('${esc(r.name)}')">→</button></td>
+    </tr>`).join("")}
+    </tbody>
+  </table></div>`;
+}
+
+function renderMarketTab(){
+  const idMap=buildIdMap();
+  const yr=S.dashYear;
+  const curAll=getSalesFor(yr,"current");
+  const lyrAll=[...getSalesFor(yr,"lastyear"),...getSalesFor(Number(yr)-1,"current")];
+
+  // Group by platform
+  const platforms=[...new Set(S.ids.map(id=>id.platform).filter(Boolean))];
+  const brands=[...new Set(S.ids.map(id=>id.brand).filter(Boolean))];
+  const countries=[...new Set(S.ids.map(id=>id.country).filter(Boolean))];
+
+  function aggBy(salesRows,keyFn){
+    const m={};
+    salesRows.forEach(s=>{
+      const idRow=idMap[s.marketplaceId];if(!idRow)return;
+      const k=keyFn(idRow);if(!k)return;
+      if(!m[k])m[k]={sales:0,orders:0};
+      m[k].sales+=Number(s.sales)||0;m[k].orders+=Number(s.orders)||0;
+    });return m;
+  }
+
+  const byPlatformCur=aggBy(curAll,id=>id.platform);
+  const byPlatformLyr=aggBy(lyrAll,id=>id.platform);
+  const byBrandCur=aggBy(curAll,id=>id.brand);
+  const byBrandLyr=aggBy(lyrAll,id=>id.brand);
+  const byCountryCur=aggBy(curAll,id=>id.country);
+  const byCountryLyr=aggBy(lyrAll,id=>id.country);
+
+  const mkTable=(keys,cur,lyr,label)=>`
+    <div class="tbl-wrap" style="margin-bottom:16px">
+      <div style="padding:10px 14px;background:var(--s2);border-bottom:1px solid var(--bdr);font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.5px">${label}</div>
+      <table class="tbl"><thead><tr><th>${label}</th><th class="r">Sales ${yr}</th><th class="r">Orders ${yr}</th><th class="r">LY Sales</th><th class="r">LY Orders</th><th class="r">Sales YoY</th><th class="r">Orders YoY</th><th class="r">AOV</th></tr></thead>
+      <tbody>${keys.map(k=>{
+        const c=cur[k]||{sales:0,orders:0};const l=lyr[k]||{sales:0,orders:0};
+        const syoy=l.sales>0?((c.sales-l.sales)/l.sales)*100:null;
+        const oyoy=l.orders>0?((c.orders-l.orders)/l.orders)*100:null;
+        const aov=c.orders>0?c.sales/c.orders:0;
+        return`<tr><td class="bold">${esc(k)}</td><td class="r green-t bold">${fmt(c.sales)}</td><td class="r bold">${fmtN(c.orders)}</td><td class="r dim">${fmt(l.sales)}</td><td class="r dim">${fmtN(l.orders)}</td><td class="r">${deltaHTML(syoy,"%")}</td><td class="r">${deltaHTML(oyoy,"%")}</td><td class="r">${aov>0?fmt(aov):"—"}</td></tr>`;
+      }).join("")}
+      ${keys.length===0?`<tr class="empty-row"><td colspan="8">No data</td></tr>`:""}
+      </tbody></table>
+    </div>`;
+
+  return`
+  <div style="margin-bottom:14px;background:var(--s2);border:1px solid var(--bdr);border-radius:8px;padding:10px 14px;font-size:13px;color:var(--t2)">
+    Showing all data for <strong style="color:var(--t1)">${yr}</strong> vs <strong style="color:var(--t1)">${Number(yr)-1}</strong>. Last Year data comes from reports tagged as "Last Year" for ${yr}, or "Current" reports uploaded for ${Number(yr)-1}.
+  </div>
+  <div class="chart-grid" style="grid-template-columns:1fr 1fr 1fr">
+    <div class="chart-card"><div class="chart-title">Sales by Platform</div><div class="chart-wrap"><canvas id="ch-plat-sales"></canvas></div></div>
+    <div class="chart-card"><div class="chart-title">Sales by Brand</div><div class="chart-wrap"><canvas id="ch-brand-sales"></canvas></div></div>
+    <div class="chart-card"><div class="chart-title">Sales by Country</div><div class="chart-wrap"><canvas id="ch-country-sales"></canvas></div></div>
+  </div>
+  ${mkTable([...new Set([...Object.keys(byPlatformCur),...Object.keys(byPlatformLyr)])].sort(),byPlatformCur,byPlatformLyr,"Platform")}
+  ${mkTable([...new Set([...Object.keys(byBrandCur),...Object.keys(byBrandLyr)])].sort(),byBrandCur,byBrandLyr,"Brand")}
+  ${mkTable([...new Set([...Object.keys(byCountryCur),...Object.keys(byCountryLyr)])].sort(),byCountryCur,byCountryLyr,"Country")}`;
+}
+
+function renderOverviewTab(d){
+  const tgtPct=d.tgtPct;
+  const totAov=d.totCurO>0?d.totCurS/d.totCurO:0;
+  const lyrAov=d.totLyrO>0?d.totLyrS/d.totLyrO:0;
+  const oAch=d.totTgtO>0?(d.totCurO/d.totTgtO)*100:null;
+  const sAch=d.totTgtS>0?(d.totCurS/d.totTgtS)*100:null;
+  const yoyS=d.totLyrS>0?((d.totCurS-d.totLyrS)/d.totLyrS)*100:null;
+  const yoyO=d.totLyrO>0?((d.totCurO-d.totLyrO)/d.totLyrO)*100:null;
+
+  // Top 5 performers by order achievement
+  const top5=[...d.rows].filter(r=>r.tgtO>0).sort((a,b)=>(b.orderAch||0)-(a.orderAch||0)).slice(0,5);
+  const bottom5=[...d.rows].filter(r=>r.tgtO>0).sort((a,b)=>(a.orderAch||0)-(b.orderAch||0)).slice(0,5);
+
+  return`
+  <!-- OVERALL KPIs -->
+  <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px;">
+    ${[
+      {l:"Total Sales",v:fmt(d.totCurS),sub:deltaHTML(yoyS,"% YoY",12),cls:"green"},
+      {l:"Total Orders",v:fmtN(d.totCurO),sub:deltaHTML(yoyO,"% YoY",12),cls:"blue"},
+      {l:"Overall AOV",v:fmt(totAov),sub:deltaHTML(lyrAov>0?((totAov-lyrAov)/lyrAov)*100:null,"% YoY",12),cls:"purple"},
+      {l:"Active PHs",v:d.rows.filter(r=>r.cur.orders>0).length,sub:`<span style="font-size:11px;color:var(--t3)">of ${d.rows.length} total</span>`,cls:"amber"},
+    ].map(k=>`<div class="kpi"><div class="kpi-lbl">${k.l}</div><div class="kpi-val ${k.cls}">${k.v}</div><div style="margin-top:4px">${k.sub}</div></div>`).join("")}
+  </div>
+  <!-- TARGET ACHIEVEMENT -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px;">
+    <div class="kpi">
+      <div class="kpi-lbl">Team Order Achievement — ${S.dashMonth} ${S.dashYear}</div>
+      <div style="font-size:28px;font-weight:700;color:${oAch>=100?"var(--green)":oAch>=70?"var(--amber)":"var(--red)"};margin:8px 0">${oAch!=null?oAch.toFixed(1)+"%":"—"}</div>
+      ${progressHTML(oAch)}
+      <div style="margin-top:8px;font-size:12px;color:var(--t3)">${fmtN(d.totCurO)} orders of ${fmtN(Math.round(d.totTgtO))} target (LY ${fmtN(d.totLyrO)} × ${(1+tgtPct/100).toFixed(2)})</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Team Sales Achievement — ${S.dashMonth} ${S.dashYear}</div>
+      <div style="font-size:28px;font-weight:700;color:${sAch>=100?"var(--green)":sAch>=70?"var(--amber)":"var(--red)"};margin:8px 0">${sAch!=null?sAch.toFixed(1)+"%":"—"}</div>
+      ${progressHTML(sAch)}
+      <div style="margin-top:8px;font-size:12px;color:var(--t3)">${fmt(d.totCurS)} of ${fmt(d.totTgtS)} target</div>
+    </div>
+  </div>
+  <!-- CHARTS -->
+  <div class="chart-grid">
+    <div class="chart-card"><div class="chart-title">Sales Trend — ${S.dashYear} vs LY (All Team)</div><div class="chart-wrap"><canvas id="ch-ov-sales"></canvas></div></div>
+    <div class="chart-card"><div class="chart-title">Orders Trend — ${S.dashYear} vs LY (All Team)</div><div class="chart-wrap"><canvas id="ch-ov-orders"></canvas></div></div>
+    <div class="chart-card"><div class="chart-title">Top Performers — Order Achievement % (${S.dashMonth} ${S.dashYear})</div><div class="chart-wrap"><canvas id="ch-ov-top"></canvas></div></div>
+    <div class="chart-card"><div class="chart-title">Needs Attention — Lowest Achievement % (${S.dashMonth} ${S.dashYear})</div><div class="chart-wrap"><canvas id="ch-ov-bot"></canvas></div></div>
+  </div>
+  <!-- TOP / BOTTOM TABLES -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+    <div>
+      <div style="font-size:12px;font-weight:700;color:var(--green);margin-bottom:8px;">🏆 Top 5 Performers</div>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Employee</th><th class="r">Orders</th><th class="r">Target</th><th style="min-width:90px">Ach.</th></tr></thead>
+      <tbody>${top5.map(r=>`<tr onclick="openProfile('${esc(r.name)}')"><td class="bold">${esc(r.name)}</td><td class="r">${fmtN(r.cur.orders)}</td><td class="r dim">${fmtN(Math.round(r.tgtO))}</td><td>${progressHTML(r.orderAch)}</td></tr>`).join("")}
+      ${top5.length===0?`<tr class="empty-row"><td colspan="4">No data</td></tr>`:""}
+      </tbody></table></div>
+    </div>
+    <div>
+      <div style="font-size:12px;font-weight:700;color:var(--red);margin-bottom:8px;">⚠ Needs Attention</div>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Employee</th><th class="r">Orders</th><th class="r">Target</th><th style="min-width:90px">Ach.</th></tr></thead>
+      <tbody>${bottom5.map(r=>`<tr onclick="openProfile('${esc(r.name)}')"><td class="bold">${esc(r.name)}</td><td class="r">${fmtN(r.cur.orders)}</td><td class="r dim">${fmtN(Math.round(r.tgtO))}</td><td>${progressHTML(r.orderAch)}</td></tr>`).join("")}
+      ${bottom5.length===0?`<tr class="empty-row"><td colspan="4">No data</td></tr>`:""}
+      </tbody></table></div>
+    </div>
+  </div>`;
+}
+
+function initDashCharts(){
+  const d=getDashMetrics();
+  const CHART_DEFAULTS={responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{labels:{color:"#828ca4",font:{size:10},boxWidth:10}},tooltip:{backgroundColor:"#171921",borderColor:"#2b2f3d",borderWidth:1,titleColor:"#828ca4",bodyColor:"#e4e6ef"}},
+    scales:{x:{ticks:{color:"#4e5670",font:{size:10}},grid:{color:"#1d2029"}},y:{ticks:{color:"#4e5670",font:{size:10}},grid:{color:"#1d2029"}}}
+  };
+
+  function line(id,datasets,yfmt){
+    const c=document.getElementById(id);if(!c)return;
+    if(S.charts[id])S.charts[id].destroy();
+    S.charts[id]=new Chart(c,{type:"line",data:{labels:MONTHS,datasets},
+      options:{...CHART_DEFAULTS,scales:{...CHART_DEFAULTS.scales,y:{...CHART_DEFAULTS.scales.y,ticks:{...CHART_DEFAULTS.scales.y.ticks,callback:yfmt}}}}});
+  }
+  function bar(id,labels,datasets,yfmt){
+    const c=document.getElementById(id);if(!c)return;
+    if(S.charts[id])S.charts[id].destroy();
+    S.charts[id]=new Chart(c,{type:"bar",data:{labels,datasets},
+      options:{...CHART_DEFAULTS,plugins:{...CHART_DEFAULTS.plugins,legend:{display:datasets.length>1,labels:{color:"#828ca4",font:{size:10},boxWidth:10}}},
+        scales:{...CHART_DEFAULTS.scales,y:{...CHART_DEFAULTS.scales.y,ticks:{...CHART_DEFAULTS.scales.y.ticks,callback:yfmt||undefined}}}}});
+  }
+  function doughnut(id,labels,data,colors){
+    const c=document.getElementById(id);if(!c)return;
+    if(S.charts[id])S.charts[id].destroy();
+    S.charts[id]=new Chart(c,{type:"doughnut",data:{labels,datasets:[{data,backgroundColor:colors,borderWidth:2,borderColor:"#111318"}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:"right",labels:{color:"#828ca4",font:{size:10},boxWidth:10}},tooltip:{backgroundColor:"#171921",borderColor:"#2b2f3d",borderWidth:1,bodyColor:"#e4e6ef"}}}});
+  }
+
+  // PERFORMANCE TAB charts
+  if(S.dashTab==="performance"){
+    line("ch-sales",[
+      {label:`£ ${S.dashYear}`,data:d.monthly.map(m=>Math.round(m.curS)),borderColor:"#4d8ef0",backgroundColor:"rgba(77,142,240,.1)",borderWidth:2,tension:.4,pointRadius:3,fill:true},
+      {label:`£ ${Number(S.dashYear)-1}`,data:d.monthly.map(m=>Math.round(m.lyrS)),borderColor:"#4e5670",borderWidth:1.5,borderDash:[4,2],tension:.4,pointRadius:0}
+    ],v=>v>=1000?`£${(v/1000).toFixed(0)}k`:`£${v}`);
+
+    line("ch-orders",[
+      {label:`Orders ${S.dashYear}`,data:d.monthly.map(m=>m.curO),borderColor:"#3ecf8e",backgroundColor:"rgba(62,207,142,.1)",borderWidth:2,tension:.4,pointRadius:3,fill:true},
+      {label:`Orders ${Number(S.dashYear)-1}`,data:d.monthly.map(m=>m.lyrO),borderColor:"#4e5670",borderWidth:1.5,borderDash:[4,2],tension:.4,pointRadius:0}
+    ],v=>fmtN(v));
+
+    const topRows=[...d.rows].filter(r=>r.tgtO>0).sort((a,b)=>(b.orderAch||0)-(a.orderAch||0)).slice(0,14);
+    bar("ch-ach",topRows.map(r=>r.name.split(" ")[0]),[{
+      label:"Achievement %",
+      data:topRows.map(r=>Math.round(r.orderAch||0)),
+      backgroundColor:topRows.map(r=>(r.orderAch||0)>=100?"rgba(62,207,142,.85)":(r.orderAch||0)>=70?"rgba(245,166,35,.85)":"rgba(248,113,113,.85)"),
+      borderRadius:4
+    }],v=>`${v}%`);
+  }
+
+  // MARKET TAB charts
+  if(S.dashTab==="market"){
+    const idMap=buildIdMap();
+    const curAll=getSalesFor(S.dashYear,"current");
+    const lyrAll=[...getSalesFor(S.dashYear,"lastyear"),...getSalesFor(Number(S.dashYear)-1,"current")];
+    function aggBy(rows,fn){const m={};rows.forEach(s=>{const id=idMap[s.marketplaceId];if(!id)return;const k=fn(id);if(!k)return;if(!m[k])m[k]={sales:0};m[k].sales+=Number(s.sales)||0;});return m;}
+    const pc=aggBy(curAll,id=>id.platform);const bc=aggBy(curAll,id=>id.brand);const cc=aggBy(curAll,id=>id.country);
+    const COLORS=["#4d8ef0","#3ecf8e","#f5a623","#a78bfa","#f87171","#06b6d4","#84cc16"];
+    const mk=(obj)=>{const k=Object.keys(obj);return{labels:k,data:k.map(k=>Math.round(obj[k].sales))};};
+    const p=mk(pc);const b=mk(bc);const cn=mk(cc);
+    doughnut("ch-plat-sales",p.labels,p.data,COLORS);
+    doughnut("ch-brand-sales",b.labels,b.data,COLORS);
+    doughnut("ch-country-sales",cn.labels,cn.data,COLORS);
+  }
+
+  // OVERVIEW TAB charts
+  if(S.dashTab==="overview"){
+    line("ch-ov-sales",[
+      {label:`£ ${S.dashYear}`,data:d.monthly.map(m=>Math.round(m.curS)),borderColor:"#4d8ef0",backgroundColor:"rgba(77,142,240,.1)",borderWidth:2,tension:.4,pointRadius:3,fill:true},
+      {label:`£ LY`,data:d.monthly.map(m=>Math.round(m.lyrS)),borderColor:"#4e5670",borderWidth:1.5,borderDash:[4,2],tension:.4,pointRadius:0}
+    ],v=>v>=1000?`£${(v/1000).toFixed(0)}k`:`£${v}`);
+    line("ch-ov-orders",[
+      {label:`Orders ${S.dashYear}`,data:d.monthly.map(m=>m.curO),borderColor:"#3ecf8e",backgroundColor:"rgba(62,207,142,.1)",borderWidth:2,tension:.4,pointRadius:3,fill:true},
+      {label:`Orders LY`,data:d.monthly.map(m=>m.lyrO),borderColor:"#4e5670",borderWidth:1.5,borderDash:[4,2],tension:.4,pointRadius:0}
+    ],v=>fmtN(v));
+    const top5=[...d.rows].filter(r=>r.tgtO>0).sort((a,b)=>(b.orderAch||0)-(a.orderAch||0)).slice(0,5);
+    const bot5=[...d.rows].filter(r=>r.tgtO>0).sort((a,b)=>(a.orderAch||0)-(b.orderAch||0)).slice(0,5);
+    bar("ch-ov-top",top5.map(r=>r.name.split(" ")[0]),[{label:"Ach %",data:top5.map(r=>Math.round(r.orderAch||0)),backgroundColor:"rgba(62,207,142,.85)",borderRadius:4}],v=>`${v}%`);
+    bar("ch-ov-bot",bot5.map(r=>r.name.split(" ")[0]),[{label:"Ach %",data:bot5.map(r=>Math.round(r.orderAch||0)),backgroundColor:"rgba(248,113,113,.85)",borderRadius:4}],v=>`${v}%`);
+  }
+}
+
+async function saveTarget(){
+  const v=Number(document.getElementById("tgt-inp").value);
+  if(isNaN(v)||v<0)return notify("Invalid percentage","err");
+  try{
+    await api("saveSettings",{yoyTarget:v});
+    S.settings.yoyTarget=v;lsSet("settings",S.settings);
+    notify(`YoY target set to ${v}%`,"ok");
+    renderPage();
+  }catch(e){notify("Failed to save: "+e.message,"err");}
+}
+
+// ═══ EMPLOYEE PROFILE ══════════════════════════════════════════
+function openProfile(name){
+  const idMap=buildIdMap();
+  const emp=S.employees.find(e=>e.name===name)||{name,teamLeader:"",role:"PH"};
+  const empIds=S.ids.filter(id=>id.employeeName===name);
+  const tgtPct=Number(S.settings.yoyTarget)||30;
+
+  const monthly=MONTHS.map((m,idx)=>{
+    const curS=getSalesFor(S.dashYear,"current").filter(s=>s.month===m&&(idMap[s.marketplaceId]||{}).employeeName===name);
+    const lyrS=[...getSalesFor(S.dashYear,"lastyear"),...getSalesFor(Number(S.dashYear)-1,"current")].filter(s=>s.month===m&&(idMap[s.marketplaceId]||{}).employeeName===name);
+    const cO=curS.reduce((s,r)=>s+(Number(r.orders)||0),0);
+    const cS=curS.reduce((s,r)=>s+(Number(r.sales)||0),0);
+    const lO=lyrS.reduce((s,r)=>s+(Number(r.orders)||0),0);
+    const lS=lyrS.reduce((s,r)=>s+(Number(r.sales)||0),0);
+    const tgt=Math.round(lO*(1+tgtPct/100));
+    const prev=idx>0?monthly_prev(name,MONTHS[idx-1],idMap):null;
+    const momO=prev&&prev.cO>0?((cO-prev.cO)/prev.cO)*100:null;
+    return{month:m,cO,cS,lO,lS,tgt,tgtS:Math.round(lS*(1+tgtPct/100)),
+      ach:tgt>0?Math.round((cO/tgt)*100):null,
+      aov:cO>0?Math.round(cS/cO):0,lyrAov:lO>0?Math.round(lS/lO):0,momO};
+  });
+
+  const totCO=monthly.reduce((s,r)=>s+r.cO,0);
+  const totCS=monthly.reduce((s,r)=>s+r.cS,0);
+  const totLO=monthly.reduce((s,r)=>s+r.lO,0);
+  const totLS=monthly.reduce((s,r)=>s+r.lS,0);
+  const aov=totCO>0?totCS/totCO:0;
+  const lyrAov=totLO>0?totLS/totLO:0;
+  const oAch=totLO>0?(totCO/(Math.round(totLO*(1+tgtPct/100))))*100:null;
+  const sAch=totLS>0?(totCS/(Math.round(totLS*(1+tgtPct/100))))*100:null;
+  const yoyO=totLO>0?((totCO-totLO)/totLO)*100:null;
+  const yoyS=totLS>0?((totCS-totLS)/totLS)*100:null;
+  const idsByPlatform={};empIds.forEach(id=>{const k=`${id.platform||"?"} ${id.country||""} (${id.cycle||""})`;idsByPlatform[k]=(idsByPlatform[k]||0)+1;});
+  window._profMonthly=monthly;window._profName=name;window._profDashYear=S.dashYear;
+
+  const html=`
+  <div style="display:flex;gap:14px;margin-bottom:16px;align-items:center;flex-wrap:wrap;">
+    <div class="emp-avatar">${name.charAt(0)}</div>
+    <div><div style="font-size:15px;font-weight:700">${esc(name)}</div>
+    <div style="font-size:11px;color:var(--t3);margin-top:2px">TL: ${esc(emp.teamLeader)||"—"} · ${empIds.length} IDs · ${Object.entries(idsByPlatform).map(([k,v])=>`${k}: ${v}`).join(" · ")||"No IDs"}</div></div>
+    <div style="margin-left:auto;display:flex;gap:5px;">
+      <button class="ptab on" id="ptab-overview" onclick="switchProfTab('overview')">Overview</button>
+      <button class="ptab" id="ptab-trend" onclick="switchProfTab('trend')">Trend</button>
+      <button class="ptab" id="ptab-aov" onclick="switchProfTab('aov')">AOV</button>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:16px">
+    ${[
+      {l:"YTD Sales",v:fmt(totCS),s:deltaHTML(yoyS,"% YoY",11)},
+      {l:"YTD Orders",v:fmtN(totCO),s:deltaHTML(yoyO,"% YoY",11)},
+      {l:"AOV",v:fmt(aov),s:deltaHTML(lyrAov>0?((aov-lyrAov)/lyrAov)*100:null,"% YoY",11)},
+      {l:"Order Target Ach.",v:progressHTML(oAch),s:""},
+      {l:"Sales Target Ach.",v:progressHTML(sAch),s:""},
+    ].map(k=>`<div style="background:var(--s2);border:1px solid var(--bdr);border-radius:8px;padding:11px 13px">
+      <div style="font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px">${k.l}</div>
+      <div style="font-size:14px;font-weight:700">${k.v}</div>
+      ${k.s?`<div style="margin-top:3px">${k.s}</div>`:""}
+    </div>`).join("")}
+  </div>
+  <div class="page-tabs" style="margin-bottom:14px">
+    <button class="ptab on" id="ptab-overview" onclick="switchProfTab('overview')">Monthly Table</button>
+    <button class="ptab" id="ptab-trend" onclick="switchProfTab('trend')">Trend Charts</button>
+    <button class="ptab" id="ptab-aov" onclick="switchProfTab('aov')">AOV Analysis</button>
+  </div>
+  <div id="prof-tab-content">${renderProfOverview(monthly)}</div>`;
+
+  document.getElementById("prof-title").textContent=`${name} — Performance Profile (${S.dashYear})`;
+  document.getElementById("prof-body").innerHTML=html;
+  document.getElementById("prof-overlay").classList.remove("hidden");
+}
+
+function monthly_prev(name,month,idMap){
+  const curS=getSalesFor(S.dashYear,"current").filter(s=>s.month===month&&(idMap[s.marketplaceId]||{}).employeeName===name);
+  const cO=curS.reduce((s,r)=>s+(Number(r.orders)||0),0);
+  const cS=curS.reduce((s,r)=>s+(Number(r.sales)||0),0);
+  return{cO,cS};
+}
+
+function renderProfOverview(monthly){
+  return`<div class="tbl-wrap"><table class="tbl" style="font-size:12px">
+    <thead><tr><th>Month</th><th class="r">LY Orders</th><th class="r">Target</th><th class="r">Orders</th><th class="r">LY Sales</th><th class="r">Sales</th><th class="r">AOV</th><th style="min-width:90px">Order Ach.</th><th class="r">MoM</th><th class="r">YoY</th></tr></thead>
+    <tbody>
+    ${monthly.map((row,i)=>{
+      const yoyO=row.lO>0?((row.cO-row.lO)/row.lO)*100:null;
+      return`<tr style="opacity:${row.cO===0&&row.lO===0?.4:1}">
+        <td class="bold">${row.month}</td>
+        <td class="r dim">${fmtN(row.lO)}</td>
+        <td class="r amber-t">${fmtN(row.tgt)}</td>
+        <td class="r bold">${fmtN(row.cO)}</td>
+        <td class="r dim">${fmt(row.lS)}</td>
+        <td class="r green-t bold">${fmt(row.cS)}</td>
+        <td class="r">${row.cO>0?fmt(row.aov):"—"}</td>
+        <td>${progressHTML(row.ach)}</td>
+        <td class="r">${deltaHTML(row.momO,"%")}</td>
+        <td class="r">${deltaHTML(yoyO,"%")}</td>
+      </tr>`;
+    }).join("")}
+    </tbody>
+  </table></div>`;
+}
+
+function switchProfTab(tab){
+  document.querySelectorAll("[id^='ptab-']").forEach(b=>{b.classList.remove("on");});
+  const btn=document.getElementById("ptab-"+tab);if(btn)btn.classList.add("on");
+  const m=window._profMonthly;
+  const content=document.getElementById("prof-tab-content");
+  if(tab==="overview"){content.innerHTML=renderProfOverview(m);}
+  else if(tab==="trend"){
+    content.innerHTML=`<div class="chart-card" style="margin-bottom:12px"><div class="chart-title">Monthly Orders — This Year vs LY vs Target</div><div class="chart-wrap"><canvas id="ch-p-ord"></canvas></div></div>
+    <div class="chart-card"><div class="chart-title">Monthly Sales £ — This Year vs LY</div><div class="chart-wrap"><canvas id="ch-p-sales"></canvas></div></div>`;
+    setTimeout(()=>{
+      const mkLine=(id,datasets)=>{const c=document.getElementById(id);if(!c)return;new Chart(c,{type:"line",data:{labels:MONTHS,datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:"#828ca4",font:{size:10},boxWidth:10}}},scales:{x:{ticks:{color:"#4e5670",font:{size:9}},grid:{color:"#1d2029"}},y:{ticks:{color:"#4e5670",font:{size:9}},grid:{color:"#1d2029"}}}}});};
+      mkLine("ch-p-ord",[
+        {label:"Orders",data:m.map(r=>r.cO),borderColor:"#4d8ef0",borderWidth:2,tension:.4,pointRadius:3},
+        {label:"LY Orders",data:m.map(r=>r.lO),borderColor:"#4e5670",borderWidth:1.5,borderDash:[4,2],tension:.4,pointRadius:0},
+        {label:"Target",data:m.map(r=>r.tgt),borderColor:"#f5a623",borderWidth:1.5,borderDash:[6,3],tension:.4,pointRadius:0}
+      ]);
+      const sc=document.getElementById("ch-p-sales");if(sc)new Chart(sc,{type:"bar",data:{labels:MONTHS,datasets:[{label:"£ This Year",data:m.map(r=>r.cS),backgroundColor:"rgba(77,142,240,.7)",borderRadius:3},{label:"£ LY",data:m.map(r=>r.lS),backgroundColor:"rgba(78,86,112,.4)",borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:"#828ca4",font:{size:10},boxWidth:10}}},scales:{x:{ticks:{color:"#4e5670",font:{size:9}},grid:{display:false}},y:{ticks:{color:"#4e5670",font:{size:9},callback:v=>`£${v>=1000?(v/1000).toFixed(0)+"k":v}`},grid:{color:"#1d2029"}}}}});
+    },50);
+  }
+  else if(tab==="aov"){
+    const totCS=m.reduce((s,r)=>s+r.cS,0),totCO=m.reduce((s,r)=>s+r.cO,0);
+    const totLS=m.reduce((s,r)=>s+r.lS,0),totLO=m.reduce((s,r)=>s+r.lO,0);
+    const aov=totCO>0?totCS/totCO:0,lyrAov=totLO>0?totLS/totLO:0;
+    const best=m.filter(r=>r.cO>0).sort((a,b)=>b.aov-a.aov)[0];
+    content.innerHTML=`<div class="chart-card" style="margin-bottom:14px"><div class="chart-title">AOV Monthly — This Year vs LY</div><div class="chart-wrap"><canvas id="ch-p-aov"></canvas></div></div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+      <div class="kpi"><div class="kpi-lbl">YTD AOV</div><div class="kpi-val">${fmt(aov)}</div></div>
+      <div class="kpi"><div class="kpi-lbl">Best Month</div><div class="kpi-val" style="font-size:15px">${best?`${best.month}: ${fmt(best.aov)}`:"—"}</div></div>
+      <div class="kpi"><div class="kpi-lbl">AOV vs LY</div><div class="kpi-val">${deltaHTML(lyrAov>0?((aov-lyrAov)/lyrAov)*100:null,"% YoY",16)}</div></div>
+    </div>`;
+    setTimeout(()=>{
+      const ac=document.getElementById("ch-p-aov");if(!ac)return;
+      new Chart(ac,{type:"line",data:{labels:MONTHS,datasets:[{label:"AOV This Year",data:m.map(r=>r.aov),borderColor:"#3ecf8e",borderWidth:2.5,tension:.4,pointRadius:3},{label:"AOV LY",data:m.map(r=>r.lyrAov),borderColor:"#4e5670",borderWidth:1.5,borderDash:[4,2],tension:.4,pointRadius:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:"#828ca4",font:{size:10},boxWidth:10}}},scales:{x:{ticks:{color:"#4e5670",font:{size:9}},grid:{color:"#1d2029"}},y:{ticks:{color:"#4e5670",font:{size:9},callback:v=>`£${v}`},grid:{color:"#1d2029"}}}}});
+    },50);
+  }
+}
+
+// ═══ EMPLOYEES ════════════════════════════════════════════════
+function renderEmployees(){
+  const search=(document.getElementById("emp-search")||{}).value||"";
+  const vis=S.employees.filter(e=>e.name.toLowerCase().includes(search.toLowerCase()));
+  const tls=S.employees.filter(e=>e.role==="Team Leader").map(e=>e.name);
+  return`<div class="pg">
+  <div class="pghd"><h1 class="pgtitle">Employees</h1><button class="btn btn-primary" onclick="openEmpModal()">+ Add Employee</button></div>
+  <div style="display:flex;gap:10px;margin-bottom:14px;align-items:center;">
+    <input class="sinp" id="emp-search" placeholder="Search…" oninput="renderPage()" value="${esc(search)}"/>
+    <span class="cnt">${vis.length} employees</span>
+  </div>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Name</th><th>Role</th><th>Team Leader</th><th>Category</th><th></th></tr></thead>
+    <tbody>
+    ${vis.map(e=>`<tr>
+      <td class="bold">${esc(e.name)}</td>
+      <td><span class="bdg ${e.role==="Team Leader"?"bdg-blue":"bdg-gray"}">${e.role}</span></td>
+      <td>${esc(e.teamLeader)||"—"}</td><td>${esc(e.category)||"—"}</td>
+      <td><div class="acts">
+        <button class="ic" onclick="openEmpModal('${esc(JSON.stringify(e)).replace(/'/g,"&#39;")}')">✏</button>
+        <button class="ic ic-del" onclick="deleteEmp('${e.id}','${esc(e.name)}')">🗑</button>
+      </div></td>
+    </tr>`).join("")}
+    ${vis.length===0?`<tr class="empty-row"><td colspan="5">No employees found</td></tr>`:""}
+    </tbody>
+  </table></div>
+</div>`;
+}
+
+function openEmpModal(jsonStr){
+  const emp=jsonStr?JSON.parse(jsonStr):null;
+  const tls=S.employees.filter(e=>e.role==="Team Leader").map(e=>e.name);
+  showModal(emp?"Edit Employee":"Add Employee",`
+    <div class="fld"><label class="flbl">Full Name</label><input class="inp" id="ef-name" value="${esc(emp?.name||"")}"/></div>
+    <div class="fld"><label class="flbl">Role</label>
+      <select class="inp" id="ef-role" onchange="document.getElementById('ef-tl-wrap').style.display=this.value==='PH'?'block':'none'">
+        <option ${!emp||emp.role==="PH"?"selected":""}>PH</option>
+        <option ${emp?.role==="Team Leader"?"selected":""}>Team Leader</option>
+      </select></div>
+    <div class="fld" id="ef-tl-wrap" style="display:${!emp||emp.role==="PH"?"block":"none"}">
+      <label class="flbl">Team Leader</label>
+      <select class="inp" id="ef-tl"><option value="">— None —</option>
+        ${tls.map(t=>`<option ${emp?.teamLeader===t?"selected":""}>${esc(t)}</option>`).join("")}
+      </select></div>
+    <div class="fld"><label class="flbl">Category</label><input class="inp" id="ef-cat" value="${esc(emp?.category||"")}"/></div>
+    <div class="modal-ft">
+      <button class="btn btn-ghost" onclick="hideModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEmp('${emp?.id||""}')">Save</button>
+    </div>`);
+}
+
+async function saveEmp(id){
+  const name=document.getElementById("ef-name").value.trim();
+  if(!name)return notify("Name required","err");
+  const payload={name,role:document.getElementById("ef-role").value,teamLeader:document.getElementById("ef-tl").value,category:document.getElementById("ef-cat").value};
+  if(id)payload.id=id;
+  else payload.id=uid();
+  // Update local instantly
+  if(id){const i=S.employees.findIndex(e=>e.id===id);if(i!==-1)S.employees[i]=payload;else S.employees.push(payload);}
+  else S.employees.push(payload);
+  lsSet("employees",S.employees);
+  hideModal();renderPage();notify(id?"Employee updated ✓":"Employee added ✓","ok");
+  // Write to Sheet in background
+  api("saveEmployee",payload).catch(e=>notify("Sheet sync failed: "+e.message,"err"));
+}
+
+async function deleteEmp(id,name){
+  if(!confirm(`Delete ${name}?`))return;
+  S.employees=S.employees.filter(e=>e.id!==id);
+  lsSet("employees",S.employees);
+  renderPage();notify("Deleted","err");
+  api("deleteEmployee",{id}).catch(e=>notify("Sheet sync failed: "+e.message,"err"));
+}
+
+// ═══ MASTERS ══════════════════════════════════════════════════
+function renderMasters(){
+  const tab=S.masterTab;const items=S.masters[tab]||[];
+  return`<div class="pg">
+  <div class="pghd"><h1 class="pgtitle">Master Data</h1><button class="btn btn-primary" onclick="openMasterModal()">+ Add</button></div>
+  <div class="page-tabs">
+    ${["countries","brands","platforms"].map(t=>`<button class="ptab ${tab===t?"on":""}" onclick="S.masterTab='${t}';renderPage()">${t.charAt(0).toUpperCase()+t.slice(1)} <span style="font-size:10px;background:var(--s3);padding:1px 5px;border-radius:10px;margin-left:2px">${(S.masters[t]||[]).length}</span></button>`).join("")}
+  </div>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Name</th><th></th></tr></thead>
+    <tbody>
+    ${items.map(item=>`<tr><td class="bold">${esc(item.name)}</td><td><div class="acts">
+      <button class="ic" onclick="openMasterModal('${esc(JSON.stringify(item)).replace(/'/g,"&#39;")}')">✏</button>
+      <button class="ic ic-del" onclick="deleteMaster('${item.id}','${esc(item.name)}')">🗑</button>
+    </div></td></tr>`).join("")}
+    ${items.length===0?`<tr class="empty-row"><td colspan="2">None yet</td></tr>`:""}
+    </tbody>
+  </table></div>
+</div>`;
+}
+
+function openMasterModal(jsonStr){
+  const item=jsonStr?JSON.parse(jsonStr):null;
+  showModal(item?"Edit":"Add",`
+    <div class="fld"><label class="flbl">Name</label><input class="inp" id="mf-name" value="${esc(item?.name||"")}"/></div>
+    <div class="modal-ft">
+      <button class="btn btn-ghost" onclick="hideModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveMaster('${item?.id||""}')">Save</button>
+    </div>`);
+}
+
+async function saveMaster(id){
+  const name=document.getElementById("mf-name").value.trim();
+  if(!name)return notify("Name required","err");
+  const payload={name,type:S.masterTab};
+  if(id)payload.id=id;else payload.id=uid();
+  // Update local instantly
+  const arr=S.masters[S.masterTab]||[];
+  if(id){const i=arr.findIndex(r=>r.id===id);if(i!==-1)arr[i]=payload;else arr.push(payload);}
+  else arr.push(payload);
+  S.masters[S.masterTab]=arr;
+  lsSet(S.masterTab,arr);
+  hideModal();renderPage();notify(id?"Updated ✓":"Added ✓","ok");
+  api("saveMaster",payload).catch(e=>notify("Sheet sync failed: "+e.message,"err"));
+}
+
+async function deleteMaster(id,name){
+  if(!confirm(`Delete ${name}?`))return;
+  S.masters[S.masterTab]=(S.masters[S.masterTab]||[]).filter(r=>r.id!==id);
+  lsSet(S.masterTab,S.masters[S.masterTab]);
+  renderPage();notify("Deleted","err");
+  api("deleteMaster",{id,type:S.masterTab}).catch(e=>notify("Sheet sync failed: "+e.message,"err"));
+}
+
+// ═══ ID MANAGEMENT ════════════════════════════════════════════
+function renderIDs(){
+  const phs=S.employees.filter(e=>e.role==="PH");
+  let vis=S.ids;
+  if(S.idSearch)vis=vis.filter(id=>id.marketplaceId.toLowerCase().includes(S.idSearch.toLowerCase())||(id.employeeName||"").toLowerCase().includes(S.idSearch.toLowerCase()));
+  if(S.idEmp)vis=vis.filter(id=>id.employeeName===S.idEmp);
+  if(S.idCountry)vis=vis.filter(id=>id.country===S.idCountry);
+  if(S.idPlatform)vis=vis.filter(id=>id.platform===S.idPlatform);
+  if(S.idCycle)vis=vis.filter(id=>id.cycle===S.idCycle);
+  return`<div class="pg">
+  <div class="pghd">
+    <h1 class="pgtitle">ID Management <span class="pgsub">${S.ids.length} total</span></h1>
+    <div style="display:flex;gap:7px;flex-wrap:wrap;">
+      <button class="btn btn-ghost btn-sm" onclick="downloadTemplate()">⬇ Template</button>
+      <button class="btn btn-ghost btn-sm" onclick="downloadAllIDs()">⬇ Export All</button>
+      <button class="btn btn-ghost" onclick="openBulkModal()">⬆ Bulk Import</button>
+      <button class="btn btn-primary" onclick="openIDModal()">+ Add ID</button>
+    </div>
+  </div>
+  <div class="fbar">
+    <input class="sinp" placeholder="Search ID or name…" value="${esc(S.idSearch)}" oninput="S.idSearch=this.value;renderPage()"/>
+    <select onchange="S.idEmp=this.value;renderPage()"><option value="">All Employees</option>${phs.map(p=>`<option ${S.idEmp===p.name?"selected":""}>${esc(p.name)}</option>`).join("")}</select>
+    <select onchange="S.idCountry=this.value;renderPage()"><option value="">All Countries</option>${S.masters.countries.map(c=>`<option ${S.idCountry===c.name?"selected":""}>${esc(c.name)}</option>`).join("")}</select>
+    <select onchange="S.idPlatform=this.value;renderPage()"><option value="">All Platforms</option>${S.masters.platforms.map(p=>`<option ${S.idPlatform===p.name?"selected":""}>${esc(p.name)}</option>`).join("")}</select>
+    <select onchange="S.idCycle=this.value;renderPage()"><option value="">All Cycles</option>${CYCLES.map(c=>`<option ${S.idCycle===c?"selected":""}>${c}</option>`).join("")}</select>
+    <button class="btn btn-ghost btn-sm" onclick="S.idSearch='';S.idEmp='';S.idCountry='';S.idPlatform='';S.idCycle='';renderPage()">Clear</button>
+    <span class="cnt">${vis.length} shown</span>
+  </div>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Marketplace ID</th><th>Employee</th><th>Country</th><th>Brand</th><th>Platform</th><th>Cycle</th><th>Category</th><th></th></tr></thead>
+    <tbody>
+    ${vis.slice(0,200).map(id=>`<tr>
+      <td style="font-family:var(--mono);font-size:12px">${esc(id.marketplaceId)}</td>
+      <td class="bold">${esc(id.employeeName)}</td>
+      <td>${esc(id.country)}</td><td>${esc(id.brand)}</td><td>${esc(id.platform)}</td>
+      <td><span class="bdg bdg-blue">${esc(id.cycle)}</span></td>
+      <td class="dim">${esc(id.category)||"—"}</td>
+      <td><div class="acts">
+        <button class="ic" onclick="openIDModal('${esc(JSON.stringify(id)).replace(/'/g,"&#39;")}')">✏</button>
+        <button class="ic ic-del" onclick="deleteID('${id.id}')">🗑</button>
+      </div></td>
+    </tr>`).join("")}
+    ${vis.length>200?`<tr class="empty-row"><td colspan="8">Showing 200 of ${vis.length} — use filters to narrow down</td></tr>`:""}
+    ${vis.length===0?`<tr class="empty-row"><td colspan="8">No IDs found</td></tr>`:""}
+    </tbody>
+  </table></div>
+</div>`;
+}
+
+function openIDModal(jsonStr){
+  const id=jsonStr?JSON.parse(jsonStr):null;
+  const phs=S.employees.filter(e=>e.role==="PH");
+  showModal(id?"Edit ID":"Add Marketplace ID",`
+    <div class="fld"><label class="flbl">Marketplace ID (ASIN/SKU)</label><input class="inp" id="idf-id" value="${esc(id?.marketplaceId||"")}"/></div>
+    <div class="fld"><label class="flbl">Assigned To</label><select class="inp" id="idf-emp"><option value="">— Select —</option>${phs.map(p=>`<option ${id?.employeeName===p.name?"selected":""}>${esc(p.name)}</option>`).join("")}</select></div>
+    <div class="grid2">
+      <div class="fld"><label class="flbl">Country</label><select class="inp" id="idf-country"><option value="">—</option>${S.masters.countries.map(c=>`<option ${id?.country===c.name?"selected":""}>${esc(c.name)}</option>`).join("")}</select></div>
+      <div class="fld"><label class="flbl">Brand</label><select class="inp" id="idf-brand"><option value="">—</option>${S.masters.brands.map(b=>`<option ${id?.brand===b.name?"selected":""}>${esc(b.name)}</option>`).join("")}</select></div>
+      <div class="fld"><label class="flbl">Platform</label><select class="inp" id="idf-platform"><option value="">—</option>${S.masters.platforms.map(p=>`<option ${id?.platform===p.name?"selected":""}>${esc(p.name)}</option>`).join("")}</select></div>
+      <div class="fld"><label class="flbl">Cycle</label><select class="inp" id="idf-cycle">${CYCLES.map(c=>`<option ${(id?.cycle||"Cycle 1")===c?"selected":""}>${c}</option>`).join("")}</select></div>
+    </div>
+    <div class="fld"><label class="flbl">Category</label><input class="inp" id="idf-cat" value="${esc(id?.category||"")}"/></div>
+    <div class="modal-ft">
+      <button class="btn btn-ghost" onclick="hideModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveID('${id?.id||""}')">Save</button>
+    </div>`);
+}
+
+async function saveID(existId){
+  const mid=document.getElementById("idf-id").value.trim();
+  const emp=document.getElementById("idf-emp").value;
+  if(!mid||!emp)return notify("ID and Employee required","err");
+  const payload={marketplaceId:mid,employeeName:emp,country:document.getElementById("idf-country").value,brand:document.getElementById("idf-brand").value,platform:document.getElementById("idf-platform").value,cycle:document.getElementById("idf-cycle").value,category:document.getElementById("idf-cat").value};
+  if(existId)payload.id=existId;else payload.id=uid();
+  if(existId){const i=S.ids.findIndex(r=>r.id===existId);if(i!==-1)S.ids[i]=payload;else S.ids.push(payload);}
+  else S.ids.push(payload);
+  lsSet("ids",S.ids);
+  hideModal();renderPage();notify(existId?"ID updated ✓":"ID added ✓","ok");
+  api("saveID",payload).catch(e=>notify("Sheet sync failed: "+e.message,"err"));
+}
+
+async function deleteID(id){
+  if(!confirm("Delete this ID?"))return;
+  S.ids=S.ids.filter(r=>r.id!==id);
+  lsSet("ids",S.ids);
+  renderPage();notify("Deleted","err");
+  api("deleteID",{id}).catch(e=>notify("Sheet sync failed: "+e.message,"err"));
+}
+
+function downloadTemplate(){
+  dlCSV(["employeeName,marketplaceId,country,brand,platform,cycle,category","Shimee,B08WLZF1VK,UK,LEDSone,Amazon,Cycle 1,Wall sconce"].join("\n"),"PH_Bulk_ID_Template.csv");
+}
+function downloadAllIDs(){
+  dlCSV(["employeeName,marketplaceId,country,brand,platform,cycle,category",...S.ids.map(r=>`"${r.employeeName}","${r.marketplaceId}","${r.country}","${r.brand}","${r.platform}","${r.cycle}","${r.category||""}"`)].join("\n"),`PH_IDs_${new Date().toISOString().slice(0,10)}.csv`);
+}
+function dlCSV(csv,name){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download=name;a.click();}
+
+function openBulkModal(){
+  S.bulkRows=[];
+  showModal("Bulk Import IDs",`
+    <div style="background:var(--s2);border:1px solid var(--bdr);border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:13px;color:var(--t2)">
+      Format: <code>EmployeeName, MarketplaceID, Country, Brand, Platform, Cycle, Category</code><br/>Missing fields use the defaults below.
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:14px;">
+      <button class="btn btn-ghost btn-sm" onclick="downloadTemplate()">⬇ Template CSV</button>
+      <button class="btn btn-ghost btn-sm" onclick="downloadAllIDs()">⬇ Export Current IDs</button>
+    </div>
+    <div class="grid2">
+      <div class="fld"><label class="flbl">Default Cycle</label><select class="inp" id="bk-cycle">${CYCLES.map(c=>`<option>${c}</option>`).join("")}</select></div>
+      <div class="fld"><label class="flbl">Default Country</label><select class="inp" id="bk-country"><option value="">—</option>${S.masters.countries.map(c=>`<option>${esc(c.name)}</option>`).join("")}</select></div>
+      <div class="fld"><label class="flbl">Default Brand</label><select class="inp" id="bk-brand"><option value="">—</option>${S.masters.brands.map(b=>`<option>${esc(b.name)}</option>`).join("")}</select></div>
+      <div class="fld"><label class="flbl">Default Platform</label><select class="inp" id="bk-platform"><option value="">—</option>${S.masters.platforms.map(p=>`<option>${esc(p.name)}</option>`).join("")}</select></div>
+    </div>
+    <div class="grid2">
+      <div class="fld"><label class="flbl">Upload CSV File</label><input type="file" accept=".csv,.txt" class="inp" onchange="handleBulkFile(this)"/></div>
+      <div class="fld"><label class="flbl">Or Paste Rows</label><textarea class="inp" id="bk-paste" rows="5" style="font-family:var(--mono);font-size:12px" placeholder="Shimee,B08WLZF1VK&#10;Utharsika,B08FXV388J" oninput="handleBulkPaste(this.value)"></textarea></div>
+    </div>
+    <div id="bulk-preview"></div>
+    <div class="modal-ft">
+      <button class="btn btn-ghost" onclick="hideModal()">Cancel</button>
+      <button class="btn btn-primary" id="bk-submit" disabled onclick="submitBulk()">Import</button>
+    </div>`,true);
+}
+
+function handleBulkFile(input){
+  const file=input.files[0];if(!file)return;
+  const r=new FileReader();r.onload=e=>{processBulkRows(parseBulkCSV(e.target.result));notify(`Parsed ${S.bulkRows.length} rows from file`,"info");};r.readAsText(file);
+}
+function handleBulkPaste(text){processBulkRows(parseBulkCSV(text));}
+function processBulkRows(rows){
+  S.bulkRows=rows;
+  const preview=document.getElementById("bulk-preview");const btn=document.getElementById("bk-submit");
+  if(!preview||!btn)return;
+  if(!rows.length){preview.innerHTML="";btn.disabled=true;btn.textContent="Import";return;}
+  btn.disabled=false;btn.textContent=`Import ${rows.length} IDs`;
+  const c=document.getElementById("bk-country")?.value||"";const p=document.getElementById("bk-platform")?.value||"";const cy=document.getElementById("bk-cycle")?.value||"Cycle 1";
+  preview.innerHTML=`<div style="background:var(--s2);border:1px solid var(--bdr);border-radius:8px;padding:12px;margin-bottom:4px">
+    <div style="font-weight:700;color:var(--green);margin-bottom:8px;font-size:13px">✓ ${rows.length} rows ready to import</div>
+    <div style="max-height:150px;overflow-y:auto"><table class="tbl" style="font-size:12px"><thead><tr><th>Employee</th><th>ID</th><th>Country</th><th>Platform</th><th>Cycle</th></tr></thead>
+    <tbody>${rows.slice(0,8).map(r=>`<tr><td>${esc(r.employeeName)}</td><td style="font-family:var(--mono)">${esc(r.marketplaceId)}</td><td>${esc(r.country||c)}</td><td>${esc(r.platform||p)}</td><td>${esc(r.cycle||cy)}</td></tr>`).join("")}
+    ${rows.length>8?`<tr class="empty-row"><td colspan="5">…and ${rows.length-8} more rows</td></tr>`:""}</tbody>
+    </table></div></div>`;
+}
+
+async function submitBulk(){
+  if(!S.bulkRows.length)return;
+  const cy=document.getElementById("bk-cycle")?.value||"Cycle 1";
+  const ct=document.getElementById("bk-country")?.value||"";
+  const br=document.getElementById("bk-brand")?.value||"";
+  const pl=document.getElementById("bk-platform")?.value||"";
+  const enriched=S.bulkRows.map(r=>({...r,id:uid(),country:r.country||ct,brand:r.brand||br,platform:r.platform||pl,cycle:r.cycle||cy}));
+  // Deduplicate and update local instantly
+  const existKeys=new Set(S.ids.map(r=>r.marketplaceId+"|"+r.platform+"|"+r.cycle));
+  const toAdd=enriched.filter(r=>!existKeys.has(r.marketplaceId+"|"+r.platform+"|"+r.cycle));
+  S.ids=[...S.ids,...toAdd];
+  lsSet("ids",S.ids);
+  S.bulkRows=[];hideModal();renderPage();
+  notify(`✓ ${toAdd.length} IDs added locally — syncing to Google Sheets in background…`,"ok",5000);
+  // Write to Sheet in background
+  const BATCH=200;
+  (async()=>{
+    try{
+      for(let i=0;i<toAdd.length;i+=BATCH) await api("bulkSaveIDs",{rows:toAdd.slice(i,i+BATCH)});
+      notify(`✓ All ${toAdd.length} IDs synced to Google Sheets`,"ok");
+    }catch(e){notify("Sheet sync failed: "+e.message,"err");}
+  })();
+}
+
+// ═══ SALES REPORTS ════════════════════════════════════════════
+let _salesEntries=[];
+
+function renderSalesPage(){
+  return`<div class="pg">
+  <div class="pghd"><h1 class="pgtitle">Sales Reports</h1><button class="btn btn-primary" onclick="openSalesModal()">+ Upload Report</button></div>
+  <div style="background:var(--s2);border:1px solid var(--bdr);border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:13px;color:var(--t3)">
+    <strong style="color:var(--t1)">Report Types:</strong>&nbsp;
+    <span class="bdg bdg-green">Current</span> = actual sales for the selected year (shows in This Month columns).&nbsp;&nbsp;
+    <span class="bdg bdg-amber">Last Year</span> = prior year baseline used to calculate YoY targets (target = LY × (1 + target%)).
+  </div>
+  <div id="sales-table-wrap"><div style="text-align:center;padding:30px;color:var(--t3)">Loading reports…</div></div>
+</div>`;
+}
+
+async function loadSalesTable(){
+  const wrap=document.getElementById("sales-table-wrap");if(!wrap)return;
+  try{
+    const reports=await api("getReports");
+    wrap.innerHTML=`<div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Report Name</th><th>Type</th><th>Brand</th><th>Country</th><th>Platform</th><th>Month</th><th>Year</th><th>Cycle</th><th class="r">Rows</th><th class="r">Total Sales</th><th class="r">Total Orders</th><th>Uploaded</th><th></th></tr></thead>
+      <tbody>
+      ${reports.map(r=>`<tr>
+        <td class="bold">${esc(r.reportName)}</td>
+        <td><span class="bdg ${r.reportType==="lastyear"?"bdg-amber":"bdg-green"}">${r.reportType==="lastyear"?"Last Year":"Current"}</span></td>
+        <td>${esc(r.brand)}</td><td>${esc(r.country)}</td><td>${esc(r.platform)}</td>
+        <td>${esc(r.month)}</td><td>${esc(r.year)}</td>
+        <td><span class="bdg bdg-blue">${esc(r.cycle)}</span></td>
+        <td class="r">${fmtN(r.rowCount)}</td>
+        <td class="r green-t bold">${fmt(r.totalSales)}</td>
+        <td class="r">${fmtN(r.totalOrders)}</td>
+        <td class="dim" style="font-size:11px">${r.uploadedAt?new Date(r.uploadedAt).toLocaleDateString("en-GB"):"—"}</td>
+        <td><button class="ic ic-del" onclick="deleteSalesReport('${r.reportId}','${esc(r.reportName)}')">🗑</button></td>
+      </tr>`).join("")}
+      ${reports.length===0?`<tr class="empty-row"><td colspan="13">No reports yet — upload your first report above</td></tr>`:""}
+      </tbody>
+    </table></div>`;
+  }catch(e){wrap.innerHTML=`<div style="text-align:center;padding:30px;color:var(--red)">Failed to load reports: ${e.message}</div>`;}
+}
+
+function openSalesModal(){
+  _salesEntries=[];
+  const curMo=MONTHS[new Date().getMonth()];
+  showModal("Upload Sales Report",`
+    <div class="grid2">
+      <div class="fld"><label class="flbl">Report Name</label><input class="inp" id="sf-name" placeholder="e.g. Amazon UK May 2025 LY"/></div>
+      <div class="fld"><label class="flbl">Report Type</label>
+        <select class="inp" id="sf-type">
+          <option value="current">Current — This Year Actuals</option>
+          <option value="lastyear">Last Year — YoY Target Basis</option>
+        </select></div>
+      <div class="fld"><label class="flbl">Month</label><select class="inp" id="sf-month">${MONTHS.map(m=>`<option ${m===curMo?"selected":""}>${m}</option>`).join("")}</select></div>
+      <div class="fld"><label class="flbl">Year</label><select class="inp" id="sf-year">${["2024","2025","2026","2027"].map(y=>`<option ${y==="2026"?"selected":""}>${y}</option>`).join("")}</select></div>
+      <div class="fld"><label class="flbl">Brand</label><select class="inp" id="sf-brand"><option value="">—</option>${S.masters.brands.map(b=>`<option>${esc(b.name)}</option>`).join("")}</select></div>
+      <div class="fld"><label class="flbl">Country</label><select class="inp" id="sf-country"><option value="">—</option>${S.masters.countries.map(c=>`<option>${esc(c.name)}</option>`).join("")}</select></div>
+      <div class="fld"><label class="flbl">Platform</label><select class="inp" id="sf-platform"><option value="">—</option>${S.masters.platforms.map(p=>`<option>${esc(p.name)}</option>`).join("")}</select></div>
+      <div class="fld"><label class="flbl">Cycle</label><select class="inp" id="sf-cycle">${CYCLES.map(c=>`<option>${c}</option>`).join("")}</select></div>
+    </div>
+    <div class="fld"><label class="flbl">CSV File — Col 1: Marketplace ID · Col 2: Sales £ · Col 3: Orders</label>
+      <input type="file" accept=".csv,.txt" class="inp" onchange="handleSalesCSV(this)"/></div>
+    <div id="sf-preview"></div>
+    <div class="modal-ft">
+      <button class="btn btn-ghost" onclick="hideModal()">Cancel</button>
+      <button class="btn btn-primary" id="sf-submit" disabled onclick="saveSalesReport()">Upload & Save</button>
+    </div>`,true);
+}
+
+function handleSalesCSV(input){
+  const file=input.files[0];if(!file)return;
+  const r=new FileReader();
+  r.onload=e=>{
+    _salesEntries=parseCSV(e.target.result);
+    const btn=document.getElementById("sf-submit");const p=document.getElementById("sf-preview");
+    if(btn){btn.disabled=false;btn.textContent=`Upload & Save (${_salesEntries.length} rows)`;}
+    if(p)p.innerHTML=`<div style="margin-top:8px;padding:9px 12px;background:var(--green-d);border:1px solid rgba(62,207,142,.25);border-radius:7px;font-size:13px;color:var(--green)">✓ ${_salesEntries.length} rows loaded successfully</div>`;
+  };r.readAsText(file);
+}
+
+async function saveSalesReport(){
+  const name=document.getElementById("sf-name").value.trim();
+  if(!name)return notify("Report name required","err");
+  if(!_salesEntries.length)return notify("Upload a CSV file first","err");
+  const reportId=uid();
+  const payload={reportId,reportName:name,reportType:document.getElementById("sf-type").value,
+    month:document.getElementById("sf-month").value,year:document.getElementById("sf-year").value,
+    brand:document.getElementById("sf-brand").value,country:document.getElementById("sf-country").value,
+    platform:document.getElementById("sf-platform").value,cycle:document.getElementById("sf-cycle").value,
+    entries:_salesEntries};
+  // Update local instantly
+  const newRows=_salesEntries.map(e=>({...e,reportId,reportName:name,brand:payload.brand,country:payload.country,platform:payload.platform,month:payload.month,year:payload.year,reportType:payload.reportType,cycle:payload.cycle,uploadedAt:new Date().toISOString()}));
+  S.allSales=[...S.allSales,...newRows];
+  lsSet("sales",S.allSales);
+  hideModal();renderPage();
+  notify(`✓ ${_salesEntries.length} rows saved — syncing to Google Sheets…`,"ok",5000);
+  // Write to Sheet in background
+  api("saveSalesReport",payload).then(()=>notify(`✓ Report synced to Google Sheets`,"ok")).catch(e=>notify("Sheet sync failed: "+e.message,"err"));
+}
+
+async function deleteSalesReport(reportId,name){
+  if(!confirm(`Delete report "${name}"?`))return;
+  S.allSales=S.allSales.filter(r=>r.reportId!==reportId);
+  lsSet("sales",S.allSales);
+  loadSalesTable();notify("Report deleted","err");
+  api("deleteSalesReport",{reportId}).catch(e=>notify("Sheet sync failed: "+e.message,"err"));
+}
+
+// ═══ SETTINGS ═════════════════════════════════════════════════
+function renderSettings(){
+  const url=getScriptURL();const connected=!!url;
+  return`<div class="pg">
+  <div class="pghd"><h1 class="pgtitle">⚙ Settings & Sync</h1></div>
+
+  <div style="background:var(--s1);border:1px solid var(--bdr);border-radius:12px;padding:24px;margin-bottom:20px;">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
+      <div style="width:14px;height:14px;border-radius:50%;background:${connected?"var(--green)":"var(--red)"};box-shadow:0 0 8px ${connected?"var(--green)":"var(--red)"}"></div>
+      <div><div style="font-size:15px;font-weight:700">${connected?"URL Saved":"Not Connected"}</div>
+      <div style="font-size:12px;color:var(--t3);margin-top:2px">${connected?"Click Test Connection to verify":"Paste your Apps Script Web App URL below"}</div></div>
+    </div>
+    <div class="fld">
+      <label class="flbl">Google Apps Script Web App URL</label>
+      <input class="inp" id="cfg-url" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(url)}" style="font-family:var(--mono);font-size:12px"/>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+      <button class="btn btn-primary" onclick="saveURL()">💾 Save URL</button>
+      <button class="btn btn-ghost" onclick="testConnection()" ${!connected?"disabled":""}>🔍 Test Connection</button>
+      ${url?`<button class="btn btn-ghost" style="color:var(--red)" onclick="clearURL()">✕ Clear</button>`:""}
+    </div>
+    <div id="test-result" style="margin-top:14px"></div>
+  </div>
+
+  <div style="background:var(--s1);border:1px solid var(--bdr);border-radius:12px;padding:24px;margin-bottom:20px;">
+    <div style="font-size:15px;font-weight:700;margin-bottom:6px;">🔄 Data Sync</div>
+    <div style="font-size:13px;color:var(--t3);margin-bottom:18px;line-height:1.7;">
+      <strong style="color:var(--acc)">⬆ Push</strong> sends all browser data → Google Sheets.&nbsp;&nbsp;
+      <strong style="color:var(--green)">⬇ Pull</strong> fetches all Google Sheets data → this app.
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+      <div style="background:var(--s2);border:1px solid var(--bdr);border-radius:10px;padding:18px;">
+        <div style="font-size:14px;font-weight:700;color:var(--acc);margin-bottom:8px;">⬆ Push to Google Sheets</div>
+        <div style="font-size:12px;color:var(--t2);margin-bottom:12px;line-height:1.7;">Sends employees, masters and IDs. Use for first-time setup.</div>
+        <div style="font-size:12px;color:var(--t2);margin-bottom:12px;">
+          Employees: <strong>${S.employees.length}</strong> · IDs: <strong>${S.ids.length}</strong> · Brands: <strong>${S.masters.brands.length}</strong>
+        </div>
+        <div id="push-status" style="min-height:20px;font-size:13px;margin-bottom:10px;font-weight:500"></div>
+        <button class="btn btn-primary" style="width:100%" onclick="pushToSheet()" ${!connected?"disabled":""}>⬆ Push All Data</button>
+      </div>
+      <div style="background:var(--s2);border:1px solid var(--bdr);border-radius:10px;padding:18px;">
+        <div style="font-size:14px;font-weight:700;color:var(--green);margin-bottom:8px;">⬇ Pull from Google Sheets</div>
+        <div style="font-size:12px;color:var(--t2);margin-bottom:12px;line-height:1.7;">Fetches all latest data from Google Sheets into this app.</div>
+        <div style="font-size:12px;color:var(--t2);margin-bottom:12px;">
+          Last synced:<br/><strong style="color:var(--t1)">${localStorage.getItem("ph_last_sync")||"Never"}</strong>
+        </div>
+        <div id="pull-status" style="min-height:20px;font-size:13px;margin-bottom:10px;font-weight:500"></div>
+        <button class="btn btn-primary" style="width:100%;background:var(--green);color:#000;font-weight:700" onclick="pullFromSheet()" ${!connected?"disabled":""}>⬇ Pull Latest</button>
+      </div>
+    </div>
+  </div>
+</div>`;
+}
+
+async function saveURL(){
+  const url=document.getElementById("cfg-url").value.trim();
+  if(!url)return notify("Paste your Script URL first","err");
+  if(!url.startsWith("https://script.google.com"))return notify("That doesn't look like a valid Script URL","err");
+  setScriptURL(url);renderNav();renderPage();notify("URL saved — click Test Connection","info");
+}
+function clearURL(){if(!confirm("Clear the URL?"))return;localStorage.removeItem("ph_script_url");renderNav();renderPage();}
+
+async function testConnection(){
+  const el=document.getElementById("test-result");if(!el)return;
+  el.innerHTML=`<div style="color:var(--t3);font-size:13px">⏳ Testing…</div>`;
+  const url=getScriptURL();if(!url){el.innerHTML=`<div style="color:var(--red);font-size:13px">✕ No URL saved.</div>`;return;}
+  const res=await apiPing(url);
+  if(res.ok){
+    el.innerHTML=`<div style="background:var(--green-d);border:1px solid rgba(62,207,142,.25);border-radius:8px;padding:12px;font-size:14px;font-weight:700;color:var(--green)">✓ Connection successful — Google Sheets is responding correctly</div>`;
+    notify("Connection successful ✓","ok");
+  }else{
+    el.innerHTML=`<div style="background:var(--red-d);border:1px solid rgba(248,113,113,.25);border-radius:8px;padding:14px;">
+      <div style="color:var(--red);font-weight:700;font-size:14px;margin-bottom:8px;">✕ Connection failed</div>
+      <div style="color:var(--t2);font-size:12px;line-height:1.8;">Response: <code>${esc(res.raw)}</code><br/><br/>
+        1. Did you create a <strong>New Deployment</strong> (not edit existing)?<br/>
+        2. Is <strong>Who has access</strong> set to <strong>Anyone</strong>?<br/>
+        3. Did you click <strong>Authorize → Allow</strong>?<br/>
+        4. Is your <strong>Sheet ID correct</strong> in Code.gs line 13?
+      </div></div>`;
+    notify("Connection failed — see details below","err",5000);
+  }
+}
+
+async function pushToSheet(){
+  const el=document.getElementById("push-status");
+  const set=(msg,color="var(--amber)")=>{if(el)el.innerHTML=`<span style="color:${color}">${msg}</span>`;};
+  set("Starting…");
+  try{
+    set("Pushing employees…");
+    for(const e of S.employees)await api("saveEmployee",e);
+    set("Pushing masters…");
+    for(const c of S.masters.countries)await api("saveMaster",{...c,type:"countries"});
+    for(const b of S.masters.brands)await api("saveMaster",{...b,type:"brands"});
+    for(const p of S.masters.platforms)await api("saveMaster",{...p,type:"platforms"});
+    const BATCH=200;
+    for(let i=0;i<S.ids.length;i+=BATCH){
+      set(`Pushing IDs… ${Math.min(i+BATCH,S.ids.length)} / ${S.ids.length}`);
+      await api("bulkSaveIDs",{rows:S.ids.slice(i,i+BATCH)});
+    }
+    localStorage.setItem("ph_last_sync",new Date().toLocaleString("en-GB"));
+    set(`✓ Push complete — ${S.employees.length} employees, ${S.ids.length} IDs sent`,"var(--green)");
+    notify("✓ All data pushed to Google Sheets successfully","ok",4000);
+  }catch(e){set(`✕ Failed: ${e.message}`,"var(--red)");notify("Push failed: "+e.message,"err");}
+}
+
+async function pullFromSheet(){
+  const el=document.getElementById("pull-status");
+  const set=(msg,color="var(--amber)")=>{if(el)el.innerHTML=`<span style="color:${color}">${msg}</span>`;};
+  set("Starting…");
+  try{
+    set("Fetching employees…");S.employees=await api("getEmployees");lsSet("employees",S.employees);
+    set("Fetching masters…");S.masters=await api("getMasters");lsSet("countries",S.masters.countries||[]);lsSet("brands",S.masters.brands||[]);lsSet("platforms",S.masters.platforms||[]);
+    set("Fetching IDs…");S.ids=await api("getIDs");lsSet("ids",S.ids);
+    set("Fetching sales…");S.allSales=await api("getSales");lsSet("sales",S.allSales);
+    S.settings=await api("getSettings")||{yoyTarget:30};lsSet("settings",S.settings);
+    localStorage.setItem("ph_last_sync",new Date().toLocaleString("en-GB"));
+    set(`✓ Pull complete — ${S.employees.length} employees, ${S.ids.length} IDs, ${S.allSales.length} sales rows`,"var(--green)");
+    notify(`✓ Pulled ${S.employees.length} employees · ${S.ids.length} IDs · ${S.allSales.length} sales rows`,"ok",4000);
+    setTimeout(()=>renderPage(),1500);
+  }catch(e){set(`✕ Failed: ${e.message}`,"var(--red)");notify("Pull failed: "+e.message,"err");}
+}
+
+// ═══ AUTH ═════════════════════════════════════════════════════
+const AUTH={
+  users:{
+    admin:{password:"123",role:"admin"},
+    user:{password:"123",role:"user"}
+  }
+};
+let currentUser=null;
+
+function getSession(){
+  try{const s=sessionStorage.getItem("ph_session");return s?JSON.parse(s):null;}catch{return null;}
+}
+function setSession(u){sessionStorage.setItem("ph_session",JSON.stringify(u));}
+function clearSession(){sessionStorage.removeItem("ph_session");}
+
+function applyRoleRestrictions(){
+  if(!currentUser)return;
+  if(currentUser.role==="user"){
+    // Disable push button — it gets re-rendered on page change so we use a MutationObserver
+    enforcePushBlock();
+  }
+}
+
+function enforcePushBlock(){
+  if(!currentUser||currentUser.role!=="user")return;
+  document.querySelectorAll("button").forEach(btn=>{
+    if(btn.getAttribute("onclick")&&btn.getAttribute("onclick").includes("pushToSheet")){
+      btn.disabled=true;
+      btn.title="Admin access required";
+      btn.style.opacity="0.35";
+      btn.style.cursor="not-allowed";
+      btn.innerHTML="🔒 Push All Data";
+    }
+  });
+}
+
+function logout(){
+  clearSession();
+  currentUser=null;
+  showLoginScreen();
+}
+
+function showLoginScreen(){
+  document.getElementById("app-root").style.display="none";
+  document.getElementById("login-root").style.display="flex";
+  document.getElementById("li-user").value="";
+  document.getElementById("li-pass").value="";
+  document.getElementById("li-err").textContent="";
+  document.getElementById("li-user").focus();
+}
+
+function showApp(){
+  document.getElementById("login-root").style.display="none";
+  document.getElementById("app-root").style.display="flex";
+  // Update logout button label
+  const lb=document.getElementById("logout-btn");
+  if(lb)lb.textContent=`${currentUser.username} · Logout`;
+}
+
+function doLogin(){
+  const u=document.getElementById("li-user").value.trim().toLowerCase();
+  const p=document.getElementById("li-pass").value;
+  const errEl=document.getElementById("li-err");
+  const btnEl=document.getElementById("li-btn");
+  if(!u||!p){errEl.textContent="Enter username and password.";return;}
+  const found=AUTH.users[u];
+  if(!found||found.password!==p){
+    errEl.textContent="Invalid username or password.";
+    document.getElementById("li-pass").value="";
+    // Shake animation
+    document.getElementById("li-card").style.animation="none";
+    setTimeout(()=>document.getElementById("li-card").style.animation="loginShake .4s ease",10);
+    return;
+  }
+  // Success
+  btnEl.textContent="✓ Signing in…";
+  btnEl.disabled=true;
+  currentUser={username:u,role:found.role};
+  setSession(currentUser);
+  setTimeout(()=>{showApp();boot();},600);
+}
+
+function handleLoginKey(e){if(e.key==="Enter")doLogin();}
+
+// ═══ BOOT ═════════════════════════════════════════════════════
+function boot(){
+  renderNav();
+  loadAll();
+  renderNav();
+  applyRoleRestrictions();
+}
+
+// ═══ INIT ═════════════════════════════════════════════════════
+(function init(){
+  const session=getSession();
+  if(session&&AUTH.users[session.username]){
+    currentUser=session;
+    showApp();
+    boot();
+  }else{
+    showLoginScreen();
+  }
+})();
+</script>
+</body>
+</html>
